@@ -111,8 +111,6 @@ function ffn_render_settings_page(): void {
 function ffn_render_settings_general(): void {
 	$identity = ffn_get_option( 'identity' );
 	$home     = ffn_get_option( 'home' );
-	$settings = ffn_get_option( 'settings' );
-	$comments = ! isset( $settings['comments_enabled'] ) || (bool) $settings['comments_enabled'];
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_save_settings">
@@ -141,20 +139,6 @@ function ffn_render_settings_general(): void {
 				<th scope="row"><label for="ffn_about_text"><?php esc_html_e( 'About text', 'fetchfolio-next' ); ?></label></th>
 				<td>
 					<textarea class="large-text" rows="4" id="ffn_about_text" name="about_text"><?php echo esc_textarea( $home['about_text'] ?? '' ); ?></textarea>
-				</td>
-			</tr>
-		</tbody></table>
-
-		<h2><?php esc_html_e( 'Reading', 'fetchfolio-next' ); ?></h2>
-		<table class="form-table" role="presentation"><tbody>
-			<tr>
-				<th scope="row"><?php esc_html_e( 'Blog comments', 'fetchfolio-next' ); ?></th>
-				<td>
-					<label>
-						<input type="checkbox" name="comments_enabled" value="1" <?php checked( $comments ); ?>>
-						<?php esc_html_e( 'Allow comments on blog posts', 'fetchfolio-next' ); ?>
-					</label>
-					<p class="description"><?php esc_html_e( 'Pages keep their own WordPress comment setting.', 'fetchfolio-next' ); ?></p>
 				</td>
 			</tr>
 		</tbody></table>
@@ -205,10 +189,6 @@ function ffn_save_settings(): void {
 	$home['about_label']  = sanitize_text_field( $input['about_label'] ?? 'about:' );
 	$home['about_text']   = sanitize_textarea_field( $input['about_text'] ?? '' );
 	ffn_update_option( 'home', $home );
-
-	$settings                     = ffn_get_option( 'settings' );
-	$settings['comments_enabled'] = ! empty( $input['comments_enabled'] );
-	ffn_update_option( 'settings', $settings );
 
 	wp_safe_redirect(
 		add_query_arg(

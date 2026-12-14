@@ -16,7 +16,6 @@
  * - ffn_ansi      : the 16 standard ANSI colors.
  * - ffn_typography: font and spacing settings.
  * - ffn_strings   : customizable interface strings.
- * - ffn_settings  : behavior toggles (comments, appearance mode).
  *
  * @package fetchfolio-next
  */
@@ -80,9 +79,6 @@ function ffn_option_defaults(): array {
 			'line_height'  => 1.6,
 		),
 		'strings'  => array(),
-		'settings' => array(
-			'comments_enabled' => true,
-		),
 	);
 }
 

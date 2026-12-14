@@ -44,11 +44,10 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `front-page.php` — homepage: ASCII Art, `user@host`, section nav, social labels
 - `index.php` — blog list and fallback template
 - `page.php` — single page
-- `single.php` — single blog post (meta, author, content, comments)
+- `single.php` — single blog post (meta, author, content)
 - `archive.php` — category/tag/author/date archives
 - `404.php` — not-found screen
 - `header.php` / `footer.php` — terminal window chrome
-- `comments.php` — comment list and form
 - `style.css` — theme header only; real styles live in `css/`
 
 **`template-parts/`** — reusable presentation fragments:
@@ -62,7 +61,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `assets.php` — style/script enqueuing in dependency order
 - `template-tags.php` — presentation helpers (terminal path, profile fields, social labels, ASCII render)
 - `rewrite.php` — `/blog/<slug>` rewrite rules and permalinks, `/home` canonical and root redirect, search-to-404 blocking
-- `comments.php` — comment enable/disable toggle
+- `comments.php` — comment feature disabled site-wide (comments, pings, comment feeds, comment REST routes)
 - `starter-content.php` — first-activation pages (about, projects, blog, privacy), reading settings
 - `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler
 
@@ -70,7 +69,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 
 - `base.css` — variables (dark/light), reset, typography, accessibility basics
 - `layout.css` — terminal window, title bar, body, responsive structure
-- `terminal.css` — components: ASCII, profile rows, nav rows, social labels, blog cards, content, forms, comments
+- `terminal.css` — components: ASCII, profile rows, nav rows, social labels, blog cards, content, forms
 - `admin.css` — settings screen only
 
 **`assets/`** — files shipped with the theme (`ascii-art.txt` default, `js/preferences.js`, icons, images).
@@ -144,8 +143,11 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
 - **Dropped from the original:** Polylang language switcher, `/admin`
   shortcut, WP Statistics consent integration, site search (grep prompt,
   search form, search results page — `?s=` resolves to 404, user decision).
-- **Blog comments are a GUI toggle** (`ffn_settings.comments_enabled`); pages
-  keep WordPress's own comment setting.
+- **Comments are removed** (user decision): no comment template, comment
+  form, or settings toggle. While the theme is active, comments and pings
+  stay closed, comment feeds are disabled, and the comment REST routes are
+  removed. Existing comment rows stay in the database; switching themes
+  restores core behavior.
 - **UI mirrors the original FetchFolio** (user decision): fixed 800×480
   terminal window centered on an ambient gradient background, original color
   variables and light-theme treatment, `## ` heading prefix, left-border blog

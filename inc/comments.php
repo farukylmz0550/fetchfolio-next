@@ -1,9 +1,12 @@
 <?php
 /**
- * Comment behavior toggle.
+ * Comment feature disable.
  *
- * Comments on posts can be enabled or disabled from the theme settings
- * screen. Pages keep WordPress's own comment setting.
+ * The theme ships without a comment template, comment form, or settings
+ * toggle. While the theme is active, comments and pings stay closed,
+ * comment feeds answer 404, and the comment REST routes are removed so
+ * comments cannot be read or written through wp-json. Existing comment
+ * rows stay in the database; switching themes restores core behavior.
  *
  * @package fetchfolio-next
  */
@@ -13,26 +16,46 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Whether the theme allows comments on blog posts.
+ * Close comments and pings on every post and page.
  *
- * @return bool
+ * @param bool $open Whether comments are open.
+ * @return bool Always false: the theme has no comment UI.
  */
-function ffn_comments_enabled(): bool {
-	$settings = ffn_get_option( 'settings' );
-	return ! isset( $settings['comments_enabled'] ) || (bool) $settings['comments_enabled'];
+function ffn_comments_closed( $open ) {
+	return false;
 }
+add_filter( 'comments_open', 'ffn_comments_closed' );
+add_filter( 'pings_open', 'ffn_comments_closed' );
 
 /**
- * Apply the theme comment toggle to posts.
+ * Disable the site-wide and per-post comment feeds.
  *
- * @param bool $open    Whether comments are open.
- * @param int  $post_id Post ID.
- * @return bool
+ * Comment feeds (/comments/feed/, /blog/<slug>/feed/) are answered with a
+ * 404 before the feed handler runs; the regular posts feed is unaffected.
+ *
+ * @return void
  */
-function ffn_filter_comments_open( $open, $post_id ) {
-	if ( 'post' !== get_post_type( $post_id ) ) {
-		return $open;
+function ffn_block_comment_feeds(): void {
+	if ( is_comment_feed() ) {
+		status_header( 404 );
+		nocache_headers();
+		exit;
 	}
-	return ffn_comments_enabled();
 }
-add_filter( 'comments_open', 'ffn_filter_comments_open', 10, 2 );
+add_action( 'template_redirect', 'ffn_block_comment_feeds', 1 );
+
+/**
+ * Remove the comment REST routes (list, create, edit) from wp-json.
+ *
+ * @param array<string, mixed> $endpoints Registered REST endpoints.
+ * @return array<string, mixed>
+ */
+function ffn_disable_comment_rest_routes( array $endpoints ): array {
+	foreach ( array_keys( $endpoints ) as $route ) {
+		if ( preg_match( '#^/wp/v2/comments#', $route ) ) {
+			unset( $endpoints[ $route ] );
+		}
+	}
+	return $endpoints;
+}
+add_filter( 'rest_endpoints', 'ffn_disable_comment_rest_routes' );

@@ -1,6 +1,6 @@
 /*
 FetchFolio Next — terminal components: ASCII Art, info rows, prompt lines,
-content, blog cards, social labels, forms, comments.
+content, blog cards, social labels, forms.
 
 Visual values mirror the original FetchFolio site.css.
 */
@@ -555,70 +555,6 @@ button:hover,
 .button:hover {
 	border-color: var(--ff-accent);
 	color: var(--ff-accent);
-}
-
-/* Comments */
-.comments-area {
-	margin-top: 30px;
-	padding-top: 18px;
-	border-top: 1px dashed #4b5563;
-}
-
-.comments-title {
-	font-size: 15px;
-	color: var(--ff-text);
-}
-
-.comment-list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.comment-body {
-	padding: 10px 0;
-	border-bottom: 1px solid var(--ff-border);
-}
-
-.comment-form label {
-	display: block;
-	margin-bottom: 4px;
-	color: var(--ff-soft);
-	font-size: 13px;
-}
-
-.comment-form input[type="text"],
-.comment-form input[type="email"],
-.comment-form input[type="url"],
-.comment-form textarea {
-	width: 100%;
-	max-width: 480px;
-	padding: 8px 10px;
-	border: 1px solid var(--ff-border);
-	border-radius: 5px;
-	background: var(--ff-field);
-	color: var(--ff-text);
-	font: inherit;
-	font-size: 13px;
-	outline: none;
-}
-
-.comment-form input:focus,
-.comment-form textarea:focus {
-	border-color: var(--ff-accent);
-	box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.14);
-}
-
-.comment-form .comment-form-submit {
-	background: var(--ff-accent);
-	border-color: var(--ff-accent);
-	color: #082f49;
-	font-weight: bold;
-}
-
-.comment-form .comment-form-submit:hover {
-	background: #7dd3fc;
-	color: #082f49;
 }
 
 /* Compact, non-blocking privacy choice panel */

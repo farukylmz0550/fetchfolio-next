@@ -27,12 +27,6 @@ get_header();
 			<?php the_content(); ?>
 		</article>
 
-		<?php
-		if ( ffn_comments_enabled() ) {
-			comments_template();
-		}
-		?>
-
 		<a class="back-link" href="<?php echo esc_url( get_permalink( (int) get_option( 'page_for_posts' ) ) ?: home_url( '/blog/' ) ); ?>">&lt; cd blog</a>
 		<?php
 	endwhile;
