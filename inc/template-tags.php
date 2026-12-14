@@ -20,7 +20,7 @@ function ffn_terminal_path(): string {
 	if ( is_front_page() ) {
 		return '~/';
 	}
-	if ( is_home() || is_archive() || is_search() ) {
+	if ( is_home() || is_archive() ) {
 		return '~/blog';
 	}
 	if ( is_singular( 'post' ) ) {

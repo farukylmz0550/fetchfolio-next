@@ -21,7 +21,6 @@ get_header();
 			<?php echo esc_html( wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ), PHP_URL_PATH ) ); ?>:
 			<?php esc_html_e( 'No such file or directory.', 'fetchfolio-next' ); ?>
 		</p>
-		<?php get_search_form(); ?>
 	</article>
 
 	<a class="back-link" href="<?php echo esc_url( home_url( '/' ) ); ?>">&lt; cd ~</a>

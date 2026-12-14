@@ -227,7 +227,6 @@ Required features:
 - Categories.
 - Tags.
 - Archive pages.
-- Search results.
 - 404 page.
 - Navigation.
 - Standard content editing.
@@ -256,11 +255,13 @@ Heading hierarchy must reflect the actual content structure, not merely visual f
 
 ### 6.1. Canonical URLs
 
-The homepage must serve identical content at both `/` and `/homepage`.
+The homepage must be served at `/home`.
 
-`/homepage` must not be removed through a redirect.
+The root URL `/` must redirect (HTTP 301) to `/home`.
 
-The canonical URL of the homepage must be the root URL `/`.
+The canonical URL of the homepage must be `/home`.
+
+Search is not part of the theme: search queries must resolve to the 404 page.
 
 ### 6.2. Structured Data
 
@@ -295,8 +296,7 @@ Examples:
 
 | Content | URL |
 |---|---|
-| Homepage | `https://example.com/` |
-| Alternative homepage URL | `https://example.com/homepage` |
+| Homepage | `https://example.com/home` |
 | About | `https://example.com/about` |
 | Projects | `https://example.com/projects` |
 | Blog post | `https://example.com/blog/example-post` |
@@ -305,7 +305,7 @@ Markdown outputs must be available through URLs ending in `.md`.
 
 | Content | Markdown URL |
 |---|---|
-| Homepage | `/homepage.md` |
+| Homepage | `/home.md` |
 | About | `/about.md` |
 | Projects | `/projects.md` |
 | Blog post | `/blog/example-post.md` |

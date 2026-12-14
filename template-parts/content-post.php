@@ -1,6 +1,6 @@
 <?php
 /**
- * Blog post card used in lists (blog, archives, search).
+ * Blog post card used in lists (blog, archives).
  *
  * @package fetchfolio-next
  */

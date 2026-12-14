@@ -539,40 +539,6 @@ Visual values mirror the original FetchFolio site.css.
 	margin-bottom: 18px;
 }
 
-/* Search form */
-.search-form {
-	display: flex;
-	gap: 8px;
-	align-items: center;
-	margin-top: 14px;
-	max-width: 480px;
-}
-
-.search-form-label {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	flex: 1 1 auto;
-}
-
-.search-field {
-	flex: 1 1 auto;
-	min-width: 0;
-	padding: 8px 10px;
-	border: 1px solid var(--ff-border);
-	border-radius: 5px;
-	background: var(--ff-field);
-	color: var(--ff-text);
-	font: inherit;
-	font-size: 13px;
-	outline: none;
-}
-
-.search-field:focus {
-	border-color: var(--ff-accent);
-	box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.14);
-}
-
 button,
 .button {
 	border: 1px solid var(--ff-border);

@@ -24,6 +24,10 @@ function ffn_import_starter_content(): void {
 	}
 
 	$pages = array(
+		'home'    => array(
+			'title'   => __( 'Home', 'fetchfolio-next' ),
+			'content' => '',
+		),
 		'about'    => array(
 			'title'   => __( 'About', 'fetchfolio-next' ),
 			'content' => __( 'Write your introduction here. This page is linked from the homepage as about:.', 'fetchfolio-next' ),
@@ -64,6 +68,16 @@ function ffn_import_starter_content(): void {
 		$order++;
 	}
 
+	// Reading settings: the Home page is the static front page at /home,
+	// the Blog page lists posts at /blog.
+	if ( isset( $page_ids['home'] ) ) {
+		if ( 'posts' === get_option( 'show_on_front' ) || '' === (string) get_option( 'show_on_front' ) ) {
+			update_option( 'show_on_front', 'page' );
+		}
+		if ( ! get_option( 'page_on_front' ) ) {
+			update_option( 'page_on_front', $page_ids['home'] );
+		}
+	}
 	if ( isset( $page_ids['blog'] ) ) {
 		update_option( 'page_for_posts', $page_ids['blog'] );
 	}

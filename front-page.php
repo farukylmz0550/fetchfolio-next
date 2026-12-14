@@ -8,7 +8,6 @@
  */
 
 get_header();
-$ffn_home = ffn_get_option( 'home' );
 ?>
 <main class="terminal-body" id="main">
 	<?php ffn_render_ascii_art(); ?>
@@ -24,7 +23,10 @@ $ffn_home = ffn_get_option( 'home' );
 			$ffn_pages = get_pages(
 				array(
 					'sort_column' => 'menu_order,post_title',
-					'exclude'     => array( (int) get_option( 'page_for_posts' ) ),
+					'exclude'     => array(
+					(int) get_option( 'page_for_posts' ),
+					(int) get_option( 'page_on_front' ),
+				),
 				)
 			);
 			foreach ( $ffn_pages as $ffn_page ) {
@@ -50,14 +52,6 @@ $ffn_home = ffn_get_option( 'home' );
 			?>
 		</nav>
 
-		<?php if ( ! empty( $ffn_home['about_text'] ) ) : ?>
-			<section class="about-section">
-				<h2 class="about-label"><?php echo esc_html( $ffn_home['about_label'] ?? 'about:' ); ?></h2>
-				<p class="about-text"><?php echo esc_html( $ffn_home['about_text'] ); ?></p>
-			</section>
-		<?php endif; ?>
-
-		<?php ffn_render_profile_fields(); ?>
 		<?php ffn_render_social_links(); ?>
 	</div>
 </main>

@@ -42,7 +42,7 @@ All customization is available through the WordPress administration panel — no
 
 ### WordPress Compatibility
 
-Pages, posts, post authors, categories, tags, archives, search results, 404 page, navigation, standard content editing, and RSS/Atom feeds.
+Pages, posts, post authors, categories, tags, archives, 404 page, navigation, standard content editing, and RSS/Atom feeds.
 
 ### SEO and Structured Data
 
@@ -56,7 +56,7 @@ Semantic HTML, proper heading hierarchy, SEO titles, meta descriptions, canonica
 | About | `https://example.com/about` |
 | Projects | `https://example.com/projects` |
 | Blog post | `https://example.com/blog/example-post` |
-| Markdown output | `/homepage.md`, `/about.md`, `/blog/example-post.md` |
+| Markdown output | `/home.md`, `/about.md`, `/blog/example-post.md` |
 
 Technical files retain their extensions: `/robots.txt`, `/llms.txt`, `/ai.txt`, `/sitemap.xml`.
 
