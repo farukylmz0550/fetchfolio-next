@@ -1,0 +1,88 @@
+/*
+FetchFolio Next — layout layer: terminal window, title bar, body, and
+responsive structure. Component styles live in terminal.css.
+*/
+
+.terminal-window {
+	max-width: var(--ff-window-max);
+	margin: 24px auto;
+	background: var(--ff-panel);
+	border: 1px solid var(--ff-border);
+	border-radius: 10px;
+	box-shadow: var(--ff-shadow);
+	overflow: hidden;
+}
+
+.terminal-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 14px;
+	background: var(--ff-bar);
+	border-bottom: 1px solid var(--ff-border);
+}
+
+.terminal-dot {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.dot-red { background: #ef4444; }
+.dot-yellow { background: #eab308; }
+.dot-green { background: #22c55e; }
+
+.terminal-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--ff-muted);
+	font-size: 0.85em;
+}
+
+.terminal-body {
+	padding: 26px 30px 34px;
+	min-height: 60vh;
+}
+
+.terminal-prompt {
+	margin-bottom: 18px;
+}
+
+.back-link {
+	display: inline-block;
+	margin-top: 26px;
+	color: var(--ff-muted);
+}
+
+.back-link:hover {
+	color: var(--ff-accent);
+}
+
+/* Tablet and below */
+@media (max-width: 900px) {
+	.terminal-window {
+		margin: 12px;
+	}
+
+	.terminal-body {
+		padding: 20px 18px 28px;
+	}
+}
+
+/* Phones */
+@media (max-width: 620px) {
+	.terminal-window {
+		margin: 0;
+		border-radius: 0;
+		border-left: 0;
+		border-right: 0;
+	}
+
+	.terminal-body {
+		padding: 16px 12px 24px;
+	}
+}

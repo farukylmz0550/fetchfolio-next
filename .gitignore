@@ -1,0 +1,37 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE and editor configuration
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local environments and secrets
+.env
+.env.*
+!.env.example
+*.local.php
+
+# Dependencies and build outputs
+node_modules/
+vendor/
+dist/
+build/
+*.cache
+
+# Logs, test and debug output
+*.log
+npm-debug.log*
+phpunit.xml
+coverage/
+tests/_output/
+
+# WordPress runtime (if the repo is opened inside a install)
+wp-config.php
+wp-content/uploads/
+wp-content/cache/
+wp-content/upgrade/

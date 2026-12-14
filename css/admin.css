@@ -1,0 +1,16 @@
+/*
+FetchFolio Next — admin settings screen styles.
+Only loaded on Appearance -> FetchFolio Next.
+*/
+
+.ffn-settings .nav-tab-wrapper {
+	margin-bottom: 20px;
+}
+
+.ffn-settings h2 {
+	margin-top: 1.5em;
+}
+
+.ffn-settings .form-table th {
+	width: 220px;
+}

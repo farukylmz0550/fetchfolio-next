@@ -1,0 +1,29 @@
+<?php
+/**
+ * FetchFolio Next theme bootstrap.
+ *
+ * Loads the theme modules. No presentation logic lives here.
+ *
+ * @package fetchfolio-next
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'FETCHFOLIO_NEXT_VERSION', '1.0.0' );
+
+$fetchfolio_next_modules = array(
+	'/inc/options.php',
+	'/inc/setup.php',
+	'/inc/assets.php',
+	'/inc/template-tags.php',
+	'/inc/rewrite.php',
+	'/inc/comments.php',
+	'/inc/starter-content.php',
+	'/inc/settings-page.php',
+);
+
+foreach ( $fetchfolio_next_modules as $fetchfolio_next_module ) {
+	require get_template_directory() . $fetchfolio_next_module;
+}

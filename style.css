@@ -1,0 +1,19 @@
+/*
+Theme Name: FetchFolio Next
+Theme URI: https://github.com/farukylmz0550/fetchfolio-next
+Author: farukylmz0550
+Author URI: https://github.com/farukylmz0550
+Description: A customizable, terminal-inspired portfolio and blog theme for WordPress, inspired by Fastfetch and Neofetch.
+Version: 1.0.0
+Requires at least: 6.4
+Tested up to: 6.7
+Requires PHP: 8.0
+License: MIT
+License URI: https://opensource.org/licenses/MIT
+Text Domain: fetchfolio-next
+Tags: blog, portfolio, custom-colors, custom-menu, featured-images, translation-ready, threaded-comments
+
+FetchFolio Next is a standalone WordPress theme. All presentation styles live in
+css/base.css, css/layout.css, and css/terminal.css. This file carries the theme
+header and last-level overrides only.
+*/
