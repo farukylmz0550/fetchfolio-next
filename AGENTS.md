@@ -75,10 +75,11 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `terminal.css` — components: ASCII, profile rows, nav rows, social labels, blog cards, content, forms, comments
 - `admin.css` — settings screen only
 
-**`assets/`** — files shipped with the theme (`ascii-art.txt` default, icons, images).
+**`assets/`** — files shipped with the theme (`ascii-art.txt` default, `js/preferences.js`, icons, images).
 
-**JavaScript** — none yet; added only when a feature needs it (theme toggle,
-consent banner, ANSI preview), always as progressive enhancement.
+**JavaScript** — one file only: `assets/js/preferences.js` (theme toggle +
+consent banner, progressive enhancement; core content works without it).
+New scripts require a feature that cannot be done server-side.
 
 Do not mix PHP logic into templates beyond rendering data provided by modules.
 
@@ -146,6 +147,11 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
   shortcut, WP Statistics consent integration.
 - **Blog comments are a GUI toggle** (`ffn_settings.comments_enabled`); pages
   keep WordPress's own comment setting.
+- **UI mirrors the original FetchFolio** (user decision): fixed 800×480
+  terminal window centered on an ambient gradient background, original color
+  variables and light-theme treatment, `## ` heading prefix, left-border blog
+  cards, theme toggle in the title bar, consent banner. Spec-mandated
+  differences stay: social links are text labels, not platform logos.
 - Minimum versions: PHP 8.0, WordPress 6.4. Text domain: `fetchfolio-next`.
 
 **General decisions:**
