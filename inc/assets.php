@@ -22,5 +22,13 @@ function ffn_enqueue_assets(): void {
 	wp_enqueue_style( 'ffn-layout', get_theme_file_uri( '/css/layout.css' ), array( 'ffn-base' ), FETCHFOLIO_NEXT_VERSION );
 	wp_enqueue_style( 'ffn-terminal', get_theme_file_uri( '/css/terminal.css' ), array( 'ffn-layout' ), FETCHFOLIO_NEXT_VERSION );
 	wp_enqueue_style( 'ffn-style', get_stylesheet_uri(), array( 'ffn-terminal' ), FETCHFOLIO_NEXT_VERSION );
+
+	wp_enqueue_script(
+		'ffn-preferences',
+		get_theme_file_uri( '/assets/js/preferences.js' ),
+		array(),
+		FETCHFOLIO_NEXT_VERSION,
+		true
+	);
 }
 add_action( 'wp_enqueue_scripts', 'ffn_enqueue_assets' );

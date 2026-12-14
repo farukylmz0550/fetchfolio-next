@@ -1,25 +1,46 @@
 /*
-FetchFolio Next — layout layer: terminal window, title bar, body, and
-responsive structure. Component styles live in terminal.css.
+FetchFolio Next — layout layer: terminal window, title bar, theme toggle,
+body, and responsive structure. Component styles live in terminal.css.
 */
 
+/* Terminal window: fixed 800x480 like the original FetchFolio */
 .terminal-window {
-	max-width: var(--ff-window-max);
-	margin: 24px auto;
+	width: 800px;
+	height: 480px; /* raised to 500px on body.page */
 	background: var(--ff-panel);
 	border: 1px solid var(--ff-border);
-	border-radius: 10px;
-	box-shadow: var(--ff-shadow);
+	border-radius: 8px;
 	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
 }
 
+body.page .terminal-window {
+	height: 500px;
+}
+
+:root[data-theme="light"] .terminal-window {
+	box-shadow: 0 8px 32px rgba(15, 23, 42, 0.12);
+	border-radius: 12px;
+	border-color: #bcc9be;
+}
+
+/* Title bar */
 .terminal-bar {
+	background: var(--ff-bar);
+	padding: 8px 12px;
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	padding: 10px 14px;
-	background: var(--ff-bar);
 	border-bottom: 1px solid var(--ff-border);
+	flex-shrink: 0;
+}
+
+:root[data-theme="light"] .terminal-bar {
+	background: linear-gradient(180deg, #e6ece4, #d9e3d9);
+	border-color: #c1ccc2;
+	padding: 10px 14px;
 }
 
 .terminal-dot {
@@ -33,56 +54,150 @@ responsive structure. Component styles live in terminal.css.
 .dot-yellow { background: #eab308; }
 .dot-green { background: #22c55e; }
 
+:root[data-theme="light"] .terminal-dot {
+	box-shadow: inset 0 0 0 1px rgba(20, 35, 30, 0.14);
+}
+
 .terminal-title {
 	flex: 1 1 auto;
 	min-width: 0;
+	color: var(--ff-muted);
+	font-size: 12px;
+	margin-left: 8px;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	color: var(--ff-muted);
-	font-size: 0.85em;
 }
 
+:root[data-theme="light"] .terminal-title {
+	color: #5d7069;
+}
+
+/* Theme toggle in the title bar */
+.theme-toggle {
+	margin-left: auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	border: 1px solid var(--ff-border);
+	border-radius: 4px;
+	background: var(--ff-panel);
+	color: var(--ff-text);
+	border-color: var(--ff-accent);
+	padding: 4px 8px;
+	cursor: pointer;
+	font: inherit;
+	font-size: 11px;
+	flex-shrink: 0;
+}
+
+.theme-toggle:hover {
+	background: var(--ff-hover);
+}
+
+:root[data-theme="light"] .theme-toggle {
+	background: #fbfaf3;
+	border-color: #b7c6b9;
+	border-radius: 6px;
+	box-shadow: 0 1px 2px rgba(30, 50, 40, 0.08);
+}
+
+:root[data-theme="light"] .theme-toggle:hover {
+	background: #edf4ed;
+	border-color: var(--ff-accent);
+}
+
+/* Terminal body: scrolls inside the window */
 .terminal-body {
-	padding: 26px 30px 34px;
-	min-height: 60vh;
+	padding: 20px;
+	font-size: 14px;
+	line-height: 1.8;
+	overflow-y: auto;
+	overflow-x: hidden; /* no horizontal scrollbar; wide content wraps */
+	flex: 1;
 }
 
-.terminal-prompt {
-	margin-bottom: 18px;
+:root[data-theme="light"] .terminal-body {
+	color: var(--ff-text);
+	padding: 24px;
 }
 
-.back-link {
-	display: inline-block;
-	margin-top: 26px;
-	color: var(--ff-muted);
+.terminal-body::-webkit-scrollbar {
+	width: 6px;
 }
 
-.back-link:hover {
-	color: var(--ff-accent);
+.terminal-body::-webkit-scrollbar-track {
+	background: var(--ff-bg);
 }
 
-/* Tablet and below */
+.terminal-body::-webkit-scrollbar-thumb {
+	background: var(--ff-border);
+	border-radius: 3px;
+}
+
+.terminal-body::-webkit-scrollbar-thumb:hover {
+	background: var(--ff-accent);
+}
+
+:root[data-theme="light"] .terminal-body::-webkit-scrollbar-track {
+	background: #f5f7f2;
+}
+
+:root[data-theme="light"] .terminal-body::-webkit-scrollbar-thumb {
+	background: #c6d2ca;
+}
+
+/* Homepage: ASCII Art left, info column right */
+body.home .terminal-body {
+	display: flex;
+	/* long info rows drop below the art instead of being clipped */
+	flex-wrap: wrap;
+	gap: 30px;
+	padding: 20px;
+	align-items: flex-start;
+}
+
+/* Responsive */
 @media (max-width: 900px) {
+	body {
+		padding: 12px;
+	}
+
 	.terminal-window {
-		margin: 12px;
+		width: 100%;
+		height: auto;
+		min-height: 300px;
+	}
+
+	body.page .terminal-window {
+		min-height: 400px;
 	}
 
 	.terminal-body {
-		padding: 20px 18px 28px;
+		padding: 16px;
+	}
+
+	body.home .terminal-body {
+		flex-direction: column;
+		gap: 16px;
+		padding: 16px;
 	}
 }
 
-/* Phones */
 @media (max-width: 620px) {
-	.terminal-window {
-		margin: 0;
-		border-radius: 0;
-		border-left: 0;
-		border-right: 0;
+	.terminal-title {
+		font-size: 10px;
+		margin-left: 2px;
 	}
 
-	.terminal-body {
-		padding: 16px 12px 24px;
+	.theme-toggle {
+		padding: 4px 6px;
+	}
+}
+
+@media (max-width: 900px) {
+	:root[data-theme="light"] .terminal-body,
+	:root[data-theme="light"] body.home .terminal-body {
+		padding: 16px;
 	}
 }

@@ -21,6 +21,14 @@ $ffn_mode     = ( $ffn_colors['mode'] ?? 'dark' ) === 'light' ? 'light' : 'dark'
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="color-scheme" content="dark light">
+	<script>
+	try {
+		var ffnSavedTheme = localStorage.getItem('fetchfolio-next-theme');
+		if (ffnSavedTheme === 'light' || ffnSavedTheme === 'dark') {
+			document.documentElement.dataset.theme = ffnSavedTheme;
+		}
+	} catch (e) {}
+	</script>
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class( is_front_page() ? 'home' : 'page' ); ?>>
@@ -32,4 +40,11 @@ $ffn_mode     = ( $ffn_colors['mode'] ?? 'dark' ) === 'light' ? 'light' : 'dark'
 		<span class="terminal-dot dot-yellow" aria-hidden="true"></span>
 		<span class="terminal-dot dot-green" aria-hidden="true"></span>
 		<span class="terminal-title"><?php echo esc_html( $ffn_user . '@' . $ffn_host . ':' . ffn_terminal_path() ); ?></span>
+		<button class="theme-toggle" type="button" data-ffn-theme-toggle
+			data-ffn-light-text="<?php esc_attr_e( 'Light', 'fetchfolio-next' ); ?>"
+			data-ffn-dark-text="<?php esc_attr_e( 'Dark', 'fetchfolio-next' ); ?>"
+			data-ffn-light-aria="<?php esc_attr_e( 'Switch to light theme', 'fetchfolio-next' ); ?>"
+			data-ffn-dark-aria="<?php esc_attr_e( 'Switch to dark theme', 'fetchfolio-next' ); ?>"
+			aria-label="<?php esc_attr_e( 'Switch to light theme', 'fetchfolio-next' ); ?>"
+			aria-pressed="false"><span aria-hidden="true">☼</span><span class="theme-toggle-label"><?php esc_html_e( 'Light', 'fetchfolio-next' ); ?></span></button>
 	</header>
