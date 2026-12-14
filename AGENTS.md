@@ -35,13 +35,50 @@ FetchFolio Next is a standalone WordPress theme inspired by terminal-based syste
 
 ## 4. File and Directory Responsibilities
 
-Responsibilities will be defined as the structure is created. Expected high-level separation:
+Structure created in Phase 1. The repository root **is** the theme directory
+(`style.css` lives at the root; the repo copies directly into
+`wp-content/themes/fetchfolio-next`).
 
-- Theme templates (template parts, page templates) — presentation only
-- `inc/` / `classes/` — PHP logic, one module per responsibility (settings, ANSI renderer, markdown converter, dynamic text files, sitemap, structured data)
-- CSS — styling only, split by concern (base, layout, terminal/ASCII, components)
-- JavaScript — minimal, progressive enhancement only
-- Assets — fonts/images shipped with the theme
+**Root templates — presentation only, no business logic:**
+
+- `front-page.php` — homepage: ASCII Art, `user@host`, section nav, about text, profile rows, social labels
+- `index.php` — blog list and fallback template
+- `page.php` — single page
+- `single.php` — single blog post (meta, author, content, comments)
+- `archive.php` — category/tag/author/date archives
+- `search.php` — search results
+- `404.php` — not-found screen
+- `header.php` / `footer.php` — terminal window chrome
+- `comments.php` — comment list and form
+- `searchform.php` — terminal-style search form
+- `style.css` — theme header only; real styles live in `css/`
+
+**`template-parts/`** — reusable presentation fragments:
+
+- `content-post.php` — blog card used by index/archive/search
+
+**`inc/` — one module per responsibility:**
+
+- `options.php` — storage layer for all `wp_options` groups (`ffn_*` prefix), defaults, merge-on-read
+- `setup.php` — theme supports, menus, content width
+- `assets.php` — style/script enqueuing in dependency order
+- `template-tags.php` — presentation helpers (terminal path, profile fields, social labels, ASCII render)
+- `rewrite.php` — `/blog/<slug>` rewrite rules and permalinks
+- `comments.php` — comment enable/disable toggle
+- `starter-content.php` — first-activation pages (about, projects, blog, privacy), reading settings
+- `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler
+
+**`css/` — styling only, split by concern:**
+
+- `base.css` — variables (dark/light), reset, typography, accessibility basics
+- `layout.css` — terminal window, title bar, body, responsive structure
+- `terminal.css` — components: ASCII, profile rows, nav rows, social labels, blog cards, content, forms, comments
+- `admin.css` — settings screen only
+
+**`assets/`** — files shipped with the theme (`ascii-art.txt` default, icons, images).
+
+**JavaScript** — none yet; added only when a feature needs it (theme toggle,
+consent banner, ANSI preview), always as progressive enhancement.
 
 Do not mix PHP logic into templates beyond rendering data provided by modules.
 
@@ -83,6 +120,35 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
 - **Releases:** no GitHub Releases, no Git tags, no automated release processes, no version/release preparation without explicit user authorization — even if features are complete.
 
 ## 8. Important Project Decisions
+
+**Decisions from the reference review (Phase 0):**
+
+- The original FetchFolio repository was reviewed (cloned for reference). Its
+  mechanisms are adapted into this architecture — code is never copied
+  verbatim. The original is GPL-3.0; this project is MIT, and the author owns
+  both, so adapted code is relicensed by the author. Attribution to the
+  original stays in `README.md` and the theme's license page.
+- **Blog URLs are `/blog/<slug>`** (spec table), deliberately diverging from
+  the original theme's `/blogs/<slug>`.
+- **Storage is multiple `wp_options` rows** with the `ffn_` prefix — one row
+  per settings group (`ffn_identity`, `ffn_home`, `ffn_profile`, `ffn_ascii`,
+  `ffn_social`, `ffn_colors`, `ffn_ansi`, `ffn_typography`, `ffn_strings`,
+  `ffn_settings`), not `theme_mod`.
+- **Homepage content is theme-managed**: `front-page.php` renders content from
+  theme settings, not from a WordPress page.
+- **Settings UI is a dedicated tabbed page** under Appearance → FetchFolio
+  Next (not the Customizer).
+- **WordPress core sitemap is disabled** (`remove_action` on `wp-sitemap`);
+  the theme serves its own `/sitemap.xml` (Phase 5).
+- **Kept from the original:** starter content on first activation, privacy
+  page, consent banner.
+- **Dropped from the original:** Polylang language switcher, `/admin`
+  shortcut, WP Statistics consent integration.
+- **Blog comments are a GUI toggle** (`ffn_settings.comments_enabled`); pages
+  keep WordPress's own comment setting.
+- Minimum versions: PHP 8.0, WordPress 6.4. Text domain: `fetchfolio-next`.
+
+**General decisions:**
 
 - FetchFolio Next is **not** a numbered continuation of FetchFolio; it has its own architecture and standards.
 - Original source code must be reviewed and adapted, not copied blindly.
