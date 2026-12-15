@@ -217,22 +217,22 @@ Visual values mirror the original FetchFolio site.css.
 	padding: 0 5px;
 	border-radius: 3px;
 	border: 1px solid var(--ff-border);
-	background: #334155;
+	background: transparent;
 	color: #fff;
 	font-size: 12px;
 	font-weight: 700;
 	text-decoration: none;
-	transition: all 0.2s ease;
 }
 
-.social-link:hover {
-	transform: scale(1.3);
-	border-color: var(--ff-accent);
+/* Hover feedback is the text color only: no movement, no background. */
+.social-link:hover,
+:root[data-theme="light"] .social-link:hover {
+	color: var(--ff-warm);
 	text-decoration: none;
 }
 
 :root[data-theme="light"] .social-link {
-	background: #e7ede8;
+	background: transparent;
 	color: #293d37;
 	border-color: #ccd9ce;
 }

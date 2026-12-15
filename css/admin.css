@@ -14,3 +14,46 @@ Only loaded on Appearance -> FetchFolio Next.
 .ffn-settings .form-table th {
 	width: 220px;
 }
+
+/* Social Links: repeatable rows */
+.ffn-social-rows {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 12px 0;
+}
+
+.ffn-social-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px;
+	padding: 10px 12px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.ffn-social-row label {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.ffn-social-row input[type="text"] {
+	min-width: 160px;
+}
+
+.ffn-social-row .ffn-row-visible {
+	flex-direction: row;
+	align-items: center;
+	gap: 6px;
+	padding-bottom: 6px;
+	font-weight: 400;
+}
+
+.ffn-social-row .ffn-social-remove {
+	margin-left: auto;
+}

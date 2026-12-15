@@ -2,7 +2,7 @@
 /**
  * Theme settings screen: Appearance -> FetchFolio Next.
  *
- * Tabbed admin page. The General tab is functional in the skeleton phase;
+ * Tabbed admin page. The General and Social Links tabs are functional;
  * the remaining tabs are placeholders until their modules land.
  *
  * @package fetchfolio-next
@@ -57,6 +57,7 @@ function ffn_settings_page_assets( string $hook ): void {
 		return;
 	}
 	wp_enqueue_style( 'ffn-admin', get_theme_file_uri( '/css/admin.css' ), array(), FETCHFOLIO_NEXT_VERSION );
+	wp_enqueue_script( 'ffn-settings', get_theme_file_uri( '/assets/js/settings.js' ), array(), FETCHFOLIO_NEXT_VERSION, true );
 }
 add_action( 'admin_enqueue_scripts', 'ffn_settings_page_assets' );
 
@@ -95,6 +96,8 @@ function ffn_render_settings_page(): void {
 		<?php
 		if ( 'general' === $current ) {
 			ffn_render_settings_general();
+		} elseif ( 'social' === $current ) {
+			ffn_render_settings_social();
 		} else {
 			ffn_render_settings_placeholder( $tabs[ $current ] );
 		}
@@ -149,6 +152,80 @@ function ffn_render_settings_general(): void {
 }
 
 /**
+ * Render the Social Links tab form.
+ *
+ * Repeatable rows: bracket label, target URL, and visibility. Rows with
+ * an empty label and URL are dropped on save; rows with only a URL get
+ * their label from the URL host.
+ *
+ * @return void
+ */
+function ffn_render_settings_social(): void {
+	$links = ffn_get_option( 'social' );
+	if ( ! is_array( $links ) ) {
+		$links = array();
+	}
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="ffn_save_settings">
+		<?php wp_nonce_field( 'ffn_save_settings' ); ?>
+		<input type="hidden" name="ffn_tab" value="social">
+
+		<h2><?php esc_html_e( 'Social links', 'fetchfolio-next' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Shown on the homepage as text buttons like [gh]. The label is the text inside the brackets; leave the URL empty to hide a button. Nothing appears on the homepage until you add links here (maximum 6).', 'fetchfolio-next' ); ?></p>
+
+		<div class="ffn-social-rows" id="ffn-social-rows">
+			<?php foreach ( $links as $ffn_i => $link ) : ?>
+				<div class="ffn-social-row">
+					<label>
+						<span class="ffn-row-label"><?php esc_html_e( 'Label', 'fetchfolio-next' ); ?></span>
+						<input type="text" name="social_label[<?php echo (int) $ffn_i; ?>]"
+							value="<?php echo esc_attr( (string) ( $link['label'] ?? '' ) ); ?>" maxlength="32">
+					</label>
+					<label>
+						<span class="ffn-row-label"><?php esc_html_e( 'URL', 'fetchfolio-next' ); ?></span>
+						<input type="text" name="social_url[<?php echo (int) $ffn_i; ?>]"
+							value="<?php echo esc_attr( (string) ( $link['url'] ?? '' ) ); ?>">
+					</label>
+					<label class="ffn-row-visible">
+						<input type="hidden" name="social_visible[<?php echo (int) $ffn_i; ?>]" value="0">
+						<input type="checkbox" name="social_visible[<?php echo (int) $ffn_i; ?>]" value="1" <?php checked( ! isset( $link['visible'] ) || $link['visible'] ); ?>>
+						<?php esc_html_e( 'Visible', 'fetchfolio-next' ); ?>
+					</label>
+					<button type="button" class="button ffn-social-remove"><?php esc_html_e( 'Remove', 'fetchfolio-next' ); ?></button>
+				</div>
+			<?php endforeach; ?>
+		</div>
+
+		<template id="ffn-social-row-template">
+			<div class="ffn-social-row">
+				<label>
+					<span class="ffn-row-label">Label</span>
+					<input type="text" name="social_label[INDEX]">
+				</label>
+				<label>
+					<span class="ffn-row-label">URL</span>
+					<input type="text" name="social_url[INDEX]">
+				</label>
+				<label class="ffn-row-visible">
+					<input type="hidden" name="social_visible[INDEX]" value="0">
+					<input type="checkbox" name="social_visible[INDEX]" value="1" checked>
+					Visible
+				</label>
+				<button type="button" class="button ffn-social-remove">Remove</button>
+			</div>
+		</template>
+
+		<p>
+			<button type="button" class="button" id="ffn-social-add"><?php esc_html_e( 'Add link', 'fetchfolio-next' ); ?></button>
+		</p>
+
+		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+	</form>
+	<?php
+}
+
+/**
  * Render a placeholder notice for tabs whose module is not built yet.
  *
  * @param string $label Tab label.
@@ -168,7 +245,7 @@ function ffn_render_settings_placeholder( string $label ): void {
 }
 
 /**
- * Save handler for the General tab.
+ * Save handler for the settings forms (one handler per tab via ffn_tab).
  *
  * @return void
  */
@@ -179,22 +256,19 @@ function ffn_save_settings(): void {
 	check_admin_referer( 'ffn_save_settings' );
 
 	$input = wp_unslash( $_POST );
+	$tab   = sanitize_key( $input['ffn_tab'] ?? 'general' );
 
-	$identity           = ffn_get_option( 'identity' );
-	$identity['user']   = sanitize_text_field( $input['user'] ?? 'fetch' );
-	$identity['host']   = sanitize_text_field( $input['host'] ?? 'folio' );
-	ffn_update_option( 'identity', $identity );
-
-	$home                 = ffn_get_option( 'home' );
-	$home['about_label']  = sanitize_text_field( $input['about_label'] ?? 'about:' );
-	$home['about_text']   = sanitize_textarea_field( $input['about_text'] ?? '' );
-	ffn_update_option( 'home', $home );
+	if ( 'social' === $tab ) {
+		ffn_save_social_settings( $input );
+	} else {
+		ffn_save_general_settings( $input );
+	}
 
 	wp_safe_redirect(
 		add_query_arg(
 			array(
 				'page'    => 'fetchfolio-next',
-				'tab'     => sanitize_key( $input['ffn_tab'] ?? 'general' ),
+				'tab'     => $tab,
 				'updated' => '1',
 			),
 			admin_url( 'themes.php' )
@@ -203,3 +277,65 @@ function ffn_save_settings(): void {
 	exit;
 }
 add_action( 'admin_post_ffn_save_settings', 'ffn_save_settings' );
+
+/**
+ * Save the General tab: terminal identity and homepage text.
+ *
+ * @param array<string, mixed> $input Unslashed request data.
+ * @return void
+ */
+function ffn_save_general_settings( array $input ): void {
+	$identity           = ffn_get_option( 'identity' );
+	$identity['user']   = sanitize_text_field( $input['user'] ?? 'fetch' );
+	$identity['host']   = sanitize_text_field( $input['host'] ?? 'folio' );
+	ffn_update_option( 'identity', $identity );
+
+	$home                = ffn_get_option( 'home' );
+	$home['about_label'] = sanitize_text_field( $input['about_label'] ?? 'about:' );
+	$home['about_text']  = sanitize_textarea_field( $input['about_text'] ?? '' );
+	ffn_update_option( 'home', $home );
+}
+
+/**
+ * Save the Social Links tab: label, URL, and visibility per row.
+ *
+ * @param array<string, mixed> $input Unslashed request data.
+ * @return void
+ */
+function ffn_save_social_settings( array $input ): void {
+	$labels  = ( isset( $input['social_label'] ) && is_array( $input['social_label'] ) ) ? $input['social_label'] : array();
+	$urls    = ( isset( $input['social_url'] ) && is_array( $input['social_url'] ) ) ? $input['social_url'] : array();
+	$visible = ( isset( $input['social_visible'] ) && is_array( $input['social_visible'] ) ) ? $input['social_visible'] : array();
+
+	$links = array();
+	foreach ( $labels as $index => $raw_label ) {
+		$label = sanitize_text_field( (string) $raw_label );
+		$url   = trim( (string) ( $urls[ $index ] ?? '' ) );
+		if ( '' !== $url && ! preg_match( '~^https?://~i', $url ) ) {
+			$url = 'https://' . $url;
+		}
+		$url = esc_url_raw( $url );
+
+		// Skip rows the user left completely empty.
+		if ( '' === $label && '' === $url ) {
+			continue;
+		}
+		if ( '' === $url ) {
+			continue;
+		}
+		// A URL without a label falls back to its host name.
+		if ( '' === $label ) {
+			$label = (string) wp_parse_url( $url, PHP_URL_HOST );
+			$label = preg_replace( '/^www\./', '', $label );
+		}
+
+		$links[] = array(
+			'label'   => $label,
+			'url'     => $url,
+			'visible' => ! empty( $visible[ $index ] ),
+		);
+	}
+	// Hard cap: the homepage shows at most 6 social links.
+	$links = array_slice( $links, 0, 6 );
+	ffn_update_option( 'social', $links );
+}
