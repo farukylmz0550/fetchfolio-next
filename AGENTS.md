@@ -47,6 +47,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `single.php` — single blog post (meta, author, content)
 - `archive.php` — category/tag/author/date archives
 - `404.php` — not-found screen
+- `licenses.php` — theme-owned license and attributions page (`/licenses`)
 - `header.php` / `footer.php` — terminal window chrome
 - `style.css` — theme header only; real styles live in `css/`
 
@@ -59,11 +60,16 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `options.php` — storage layer for all `wp_options` groups (`ffn_*` prefix), defaults, merge-on-read
 - `setup.php` — theme supports, menus, content width
 - `assets.php` — style/script enqueuing in dependency order
-- `template-tags.php` — presentation helpers (terminal path, profile fields, social labels, ASCII render)
-- `rewrite.php` — `/blog/<slug>` rewrite rules and permalinks, `/home` canonical and root redirect, search-to-404 blocking
+- `template-tags.php` — presentation helpers (terminal path, profile fields, social labels, ASCII render, homepage nav items, plain-text helpers)
+- `rewrite.php` — all theme rewrite rules (`/blog/<slug>`, `.md`, `llms.txt`, `ai.txt`, `/sitemap.xml`, `/licenses`), blog permalinks, `/home` canonical and root redirect, search-to-404 blocking
 - `comments.php` — comment feature disabled site-wide (comments, pings, comment feeds, comment REST routes)
+- `markdown.php` — `.md` companion URLs: HTML-to-Markdown converter and Markdown responses for pages, posts, blog index, homepage, license page
+- `technical-files.php` — `robots.txt` policy (core filter), `ai.txt`, `llms.txt`
+- `sitemap.php` — theme `/sitemap.xml`; disables the core sitemap (`wp_sitemaps_enabled`)
+- `seo.php` — meta description, JSON-LD (WebSite/BlogPosting/WebPage), upload-time image alt defaults
+- `license-page.php` — `/licenses` query handling and section content (MIT + attributions)
 - `starter-content.php` — first-activation pages (about, projects, blog, privacy), reading settings
-- `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler
+- `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler (General, Social Links functional)
 
 **`css/` — styling only, split by concern:**
 
@@ -74,9 +80,12 @@ Structure created in Phase 1. The repository root **is** the theme directory
 
 **`assets/`** — files shipped with the theme (`ascii-art.txt` default, `js/preferences.js`, icons, images).
 
-**JavaScript** — one file only: `assets/js/preferences.js` (theme toggle +
-consent banner, progressive enhancement; core content works without it).
-New scripts require a feature that cannot be done server-side.
+**JavaScript** — front end: one file only, `assets/js/preferences.js`
+(theme toggle + consent banner, progressive enhancement; core content
+works without it). Admin: `assets/js/settings.js` adds and removes the
+repeatable Social Links rows on the settings screen — a feature that
+cannot be done server-side without a page reload. New scripts require a
+feature that cannot be done server-side.
 
 Do not mix PHP logic into templates beyond rendering data provided by modules.
 
@@ -130,8 +139,8 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
   the original theme's `/blogs/<slug>`.
 - **Storage is multiple `wp_options` rows** with the `ffn_` prefix — one row
   per settings group (`ffn_identity`, `ffn_home`, `ffn_profile`, `ffn_ascii`,
-  `ffn_social`, `ffn_colors`, `ffn_ansi`, `ffn_typography`, `ffn_strings`,
-  `ffn_settings`), not `theme_mod`.
+  `ffn_social`, `ffn_colors`, `ffn_ansi`, `ffn_typography`, `ffn_strings`),
+  not `theme_mod`.
 - **Homepage content is theme-managed**: `front-page.php` renders content from
   theme settings, not from a WordPress page.
 - **Settings UI is a dedicated tabbed page** under Appearance → FetchFolio
@@ -145,9 +154,21 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
   search form, search results page — `?s=` resolves to 404, user decision).
 - **Comments are removed** (user decision): no comment template, comment
   form, or settings toggle. While the theme is active, comments and pings
-  stay closed, comment feeds are disabled, and the comment REST routes are
+  stay closed, comment feeds answer 404, and the comment REST routes are
   removed. Existing comment rows stay in the database; switching themes
   restores core behavior.
+- **Every homepage nav row text is user-editable** (user decision): the
+  section labels (page titles), the value texts, and the Blog row's label
+  and description must all be editable in the settings GUI. The Blog label
+  and description are stored in `ffn_strings`, never hardcoded — spec §4.1
+  ("All homepage content must be customizable").
+- **Social links start empty and are GUI-only** (user decision): the
+  homepage shows nothing until the user adds links through the Social
+  Links settings tab — no placeholder rows ship with the theme. Both the
+  bracket label and the URL are user-editable, at most 6 links can be
+  added (enforced in the save handler and the settings JS), and the
+  buttons render with a transparent background whose only hover feedback
+  is yellow text (no movement or background change).
 - **UI mirrors the original FetchFolio** (user decision): fixed 800×480
   terminal window centered on an ambient gradient background, original color
   variables and light-theme treatment, `## ` heading prefix, left-border blog

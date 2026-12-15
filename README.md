@@ -42,21 +42,27 @@ All customization is available through the WordPress administration panel — no
 
 ### WordPress Compatibility
 
-Pages, posts, post authors, categories, tags, archives, 404 page, navigation, standard content editing, and RSS/Atom feeds.
+Pages, posts, post authors, categories, tags, archives, 404 page, navigation, standard content editing, and RSS/Atom feeds. Comments are removed while the theme is active (no comment UI, feeds, or REST routes).
+
+### License and Privacy
+
+- `/licenses` — theme-owned license page (MIT full text and third-party attributions), not editable in the dashboard and not linked from the homepage
+- `/privacy-policy` — user-editable privacy policy page created on first activation
 
 ### SEO and Structured Data
 
-Semantic HTML, proper heading hierarchy, SEO titles, meta descriptions, canonical URLs, image alt text, and JSON-LD structured data (`Person`, `WebSite`, `ProfilePage`, `Article`, `SoftwareApplication`).
+Semantic HTML, proper heading hierarchy, SEO titles, meta descriptions, canonical URLs, image alt text (filename-based defaults for new uploads), and JSON-LD structured data (`WebSite` on the homepage, `BlogPosting` on posts, `WebPage` on pages).
 
 ### URL Structure
 
 | Content | URL |
 |---|---|
-| Homepage | `https://example.com/` |
+| Homepage | `https://example.com/home` |
 | About | `https://example.com/about` |
 | Projects | `https://example.com/projects` |
 | Blog post | `https://example.com/blog/example-post` |
-| Markdown output | `/home.md`, `/about.md`, `/blog/example-post.md` |
+| License page | `https://example.com/licenses` |
+| Markdown output | `/home.md`, `/about.md`, `/blog/example-post.md`, `/licenses.md` |
 
 Technical files retain their extensions: `/robots.txt`, `/llms.txt`, `/ai.txt`, `/sitemap.xml`.
 
@@ -110,7 +116,10 @@ Key rules:
 
 ## Third-Party Attributions
 
-Third-party technologies, libraries, code, and resources requiring attribution will be credited in this README and on the theme's license page. The project's MIT license does not override the licensing requirements of third-party components.
+Third-party technologies, libraries, code, and resources requiring attribution are credited here and on the theme's license page at `/licenses`. The project's MIT license does not override the licensing requirements of third-party components.
+
+- **FetchFolio (original theme)** — https://github.com/farukylmz0550/fetchfolio. Page structures, layout, user experience, navigation logic, and terminal aesthetics are preserved from the original FetchFolio theme; portions of its code (including the HTML-to-Markdown conversion and the bundled default ASCII Art) were reviewed and adapted for this theme. The original theme is licensed under the GNU General Public License v3.0.
+- **WordPress** — this theme runs on WordPress and uses its PHP theme APIs. WordPress is installed separately and is not bundled with the theme. WordPress is licensed under the GNU General Public License v2.0 or later (https://wordpress.org/about/license/).
 
 ## Relationship with the Original FetchFolio
 

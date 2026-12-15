@@ -129,6 +129,8 @@ This includes:
 - Social links.
 - Social link labels.
 - Profile field order and visibility.
+- Section navigation rows: both the labels (section keys) and the value
+  texts, including the Blog row's label and its description.
 
 Users must be able to add, edit, remove, and reorder profile fields.
 
