@@ -60,6 +60,9 @@ function ffn_serve_sitemap(): void {
 	$front_id = (int) get_option( 'page_on_front' );
 	$add( ffn_home_url(), $front_id ? get_the_modified_date( 'c', $front_id ) : '' );
 
+	// Theme-owned license page (public, but not a WP page).
+	$add( home_url( '/licenses/' ) );
+
 	// Published pages (front page already covered above).
 	foreach ( get_pages( array( 'post_status' => 'publish' ) ) as $page ) {
 		if ( (int) $page->ID === $front_id ) {

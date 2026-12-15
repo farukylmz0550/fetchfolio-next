@@ -11,7 +11,7 @@ $ffn_slug = get_post_field( 'post_name', get_queried_object_id() );
 <main class="terminal-body" id="main">
 	<div class="terminal-prompt">
 		<span class="prompt">$</span>
-		<span class="cmd">cat <?php echo esc_html( ( 'licenses' === $ffn_slug ? 'LICENSE' : $ffn_slug ) . '.md' ); ?></span>
+		<span class="cmd">cat <?php echo esc_html( $ffn_slug . '.md' ); ?></span>
 		<span class="cursor" aria-hidden="true"></span>
 	</div>
 

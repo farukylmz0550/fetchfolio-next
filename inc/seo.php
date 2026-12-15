@@ -27,7 +27,9 @@ function ffn_meta_description(): void {
 	}
 
 	$description = '';
-	if ( is_front_page() ) {
+	if ( get_query_var( 'ffn_license' ) ) {
+		$description = __( 'MIT license and third-party attributions for FetchFolio Next.', 'fetchfolio-next' );
+	} elseif ( is_front_page() ) {
 		$home        = ffn_get_option( 'home' );
 		$description = ffn_plain_text( (string) ( $home['about_text'] ?? '' ) );
 		if ( '' === $description ) {
@@ -107,6 +109,14 @@ function ffn_structured_data(): void {
 				$data['description'] = wp_trim_words( $excerpt, 30, '…' );
 			}
 		}
+	} elseif ( get_query_var( 'ffn_license' ) ) {
+		$data = array(
+			'@context'   => 'https://schema.org',
+			'@type'      => 'WebPage',
+			'name'       => __( 'Technologies & Licenses', 'fetchfolio-next' ),
+			'url'        => home_url( '/licenses/' ),
+			'inLanguage' => get_bloginfo( 'language' ),
+		);
 	} elseif ( is_singular( 'page' ) ) {
 		$page = get_queried_object();
 		if ( $page instanceof WP_Post ) {

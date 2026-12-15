@@ -24,6 +24,7 @@ $fetchfolio_next_modules = array(
 	'/inc/technical-files.php',
 	'/inc/sitemap.php',
 	'/inc/seo.php',
+	'/inc/license-page.php',
 	'/inc/starter-content.php',
 	'/inc/settings-page.php',
 );

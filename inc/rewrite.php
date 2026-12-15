@@ -40,6 +40,10 @@ function ffn_add_rewrite_rules(): void {
 	add_rewrite_rule( '^llms\.txt/?$', 'index.php?ffn_llms_txt=1', 'top' );
 	add_rewrite_rule( '^ai\.txt/?$', 'index.php?ffn_ai_txt=1', 'top' );
 	add_rewrite_rule( '^sitemap\.xml/?$', 'index.php?ffn_sitemap=1', 'top' );
+
+	// Theme-owned license and attributions page (not a WP page: it must
+	// never be editable through the dashboard).
+	add_rewrite_rule( '^licenses/?$', 'index.php?ffn_license=1', 'top' );
 }
 add_action( 'init', 'ffn_add_rewrite_rules' );
 

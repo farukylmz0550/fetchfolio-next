@@ -31,6 +31,9 @@ function ffn_plain_text( string $text ): string {
  * @return string
  */
 function ffn_terminal_path(): string {
+	if ( get_query_var( 'ffn_license' ) ) {
+		return '~/licenses';
+	}
 	if ( is_front_page() ) {
 		return '~/';
 	}

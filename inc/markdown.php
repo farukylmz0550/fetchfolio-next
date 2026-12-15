@@ -338,6 +338,27 @@ function ffn_markdown_for_blog_index( WP_Post $posts_page ): string {
 }
 
 /**
+ * Markdown for the theme-owned license and attributions page.
+ *
+ * @return string
+ */
+function ffn_markdown_for_license(): string {
+	$lines   = array();
+	$lines[] = '# ' . ffn_plain_text( __( 'Technologies & Licenses', 'fetchfolio-next' ) );
+	$lines[] = '';
+	$lines[] = '- Source: ' . home_url( '/licenses/' );
+	$lines[] = '';
+	foreach ( ffn_license_sections() as $section ) {
+		$lines[] = '## ' . ffn_plain_text( $section['title'] );
+		$lines[] = '';
+		$lines[] = ffn_html_to_markdown( $section['html'] );
+		$lines[] = '';
+	}
+
+	return implode( "\n", $lines );
+}
+
+/**
  * Send a Markdown response body.
  *
  * @param string            $markdown Markdown text.
@@ -384,6 +405,11 @@ function ffn_serve_markdown(): void {
 		ffn_markdown_not_found();
 	}
 
+	// The theme-owned license page is not a WordPress page.
+	if ( 'licenses' === $path ) {
+		ffn_markdown_response( ffn_markdown_for_license() );
+	}
+
 	if ( 0 === strpos( $path, 'blog/' ) ) {
 		$slug = substr( $path, 5 );
 		$post = '' !== $slug ? get_page_by_path( $slug, OBJECT, 'post' ) : null;
@@ -415,7 +441,9 @@ add_action( 'template_redirect', 'ffn_serve_markdown', 0 );
  */
 function ffn_markdown_alternate_link(): void {
 	$url = '';
-	if ( is_front_page() ) {
+	if ( get_query_var( 'ffn_license' ) ) {
+		$url = home_url( '/licenses/' );
+	} elseif ( is_front_page() ) {
 		$url = ffn_home_url();
 	} elseif ( is_singular() ) {
 		$url = (string) get_permalink();
