@@ -45,6 +45,20 @@ function ffn_block_comment_feeds(): void {
 add_action( 'template_redirect', 'ffn_block_comment_feeds', 1 );
 
 /**
+ * Hide the comments feed <link> from the document head.
+ *
+ * Comment feeds answer 404 (see ffn_block_comment_feeds), so advertising
+ * them in every head would be a dead link.
+ *
+ * @param bool $show Whether to show the comments feed link.
+ * @return bool Always false.
+ */
+function ffn_hide_comments_feed_link( $show ) {
+	return false;
+}
+add_filter( 'feed_links_show_comments_feed', 'ffn_hide_comments_feed_link' );
+
+/**
  * Remove the comment REST routes (list, create, edit) from wp-json.
  *
  * @param array<string, mixed> $endpoints Registered REST endpoints.

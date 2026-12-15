@@ -1,6 +1,7 @@
 <?php
 /**
- * Template tags used by theme templates.
+ * Template tags and small shared helpers used by templates and by the
+ * generated outputs (Markdown, llms.txt, sitemap).
  *
  * Presentation helpers only; no business logic.
  *
@@ -9,6 +10,19 @@
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
+}
+
+/**
+ * Normalize a text fragment for plain-text outputs (Markdown, meta tags).
+ *
+ * Strips tags, decodes HTML entities, and collapses whitespace.
+ *
+ * @param string $text Raw text, possibly with tags/entities.
+ * @return string
+ */
+function ffn_plain_text( string $text ): string {
+	$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	return trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
 }
 
 /**
@@ -102,6 +116,80 @@ function ffn_social_links(): array {
 	}
 
 	return $visible;
+}
+
+/**
+ * Homepage section rows: published pages (menu order) plus the blog page.
+ *
+ * Used by front-page.php for the nav rows and by the Markdown homepage
+ * output so both always list the same sections.
+ *
+ * @return array<int, array{title: string, excerpt: string, page: WP_Post}>
+ */
+function ffn_home_nav_items(): array {
+	$items = array();
+
+	$pages = get_pages(
+		array(
+			'sort_column' => 'menu_order,post_title',
+			'exclude'     => array(
+				(int) get_option( 'page_for_posts' ),
+				(int) get_option( 'page_on_front' ),
+			),
+		)
+	);
+	foreach ( $pages as $page ) {
+		if ( 'privacy-policy' === $page->post_name ) {
+			continue;
+		}
+		$items[] = array(
+			'title'   => get_the_title( $page ),
+			'excerpt' => wp_trim_words( wp_strip_all_tags( $page->post_content ), 7, '…' ),
+			'page'    => $page,
+		);
+	}
+
+	$posts_page_id = (int) get_option( 'page_for_posts' );
+	if ( $posts_page_id ) {
+		$posts_page = get_post( $posts_page_id );
+		if ( $posts_page ) {
+			$strings = ffn_get_option( 'strings' );
+			$items[] = array(
+				'title'   => (string) ( $strings['blog_label'] ?? __( 'Blog', 'fetchfolio-next' ) ),
+				'excerpt' => (string) ( $strings['blog_description'] ?? __( 'Notes, guides & updates', 'fetchfolio-next' ) ),
+				'page'    => $posts_page,
+			);
+		}
+	}
+
+	return $items;
+}
+
+/**
+ * IDs of users with at least one published post or page.
+ *
+ * These authors have a public author archive; drafts and private content
+ * never contribute an ID here because only published content is queried.
+ *
+ * @return int[]
+ */
+function ffn_published_author_ids(): array {
+	$ids = array();
+	$post_ids = get_posts(
+		array(
+			'post_type'   => array( 'post', 'page' ),
+			'post_status' => 'publish',
+			'numberposts' => -1,
+			'fields'      => 'ids',
+		)
+	);
+	foreach ( $post_ids as $post_id ) {
+		$author_id = (int) get_post_field( 'post_author', (int) $post_id );
+		if ( $author_id ) {
+			$ids[ $author_id ] = $author_id;
+		}
+	}
+	return array_values( $ids );
 }
 
 /**

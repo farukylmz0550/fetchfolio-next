@@ -20,33 +20,12 @@ get_header();
 
 		<nav class="section-nav" aria-label="<?php esc_attr_e( 'Sections', 'fetchfolio-next' ); ?>">
 			<?php
-			$ffn_pages = get_pages(
-				array(
-					'sort_column' => 'menu_order,post_title',
-					'exclude'     => array(
-					(int) get_option( 'page_for_posts' ),
-					(int) get_option( 'page_on_front' ),
-				),
-				)
-			);
-			foreach ( $ffn_pages as $ffn_page ) {
-				if ( 'privacy-policy' === $ffn_page->post_name ) {
-					continue;
-				}
+			foreach ( ffn_home_nav_items() as $ffn_item ) {
 				printf(
 					'<a class="nav-row" href="%1$s"><span class="key">%2$s:</span><span class="value">%3$s</span></a>',
-					esc_url( get_permalink( $ffn_page ) ),
-					esc_html( get_the_title( $ffn_page ) ),
-					esc_html( wp_trim_words( wp_strip_all_tags( $ffn_page->post_content ), 7, '…' ) )
-				);
-			}
-			$ffn_posts_page = (int) get_option( 'page_for_posts' );
-			if ( $ffn_posts_page ) {
-				printf(
-					'<a class="nav-row" href="%1$s"><span class="key">%2$s:</span><span class="value">%3$s</span></a>',
-					esc_url( get_permalink( $ffn_posts_page ) ),
-					esc_html__( 'Blog', 'fetchfolio-next' ),
-					esc_html__( 'Notes, guides & updates', 'fetchfolio-next' )
+					esc_url( get_permalink( $ffn_item['page'] ) ),
+					esc_html( $ffn_item['title'] ),
+					esc_html( $ffn_item['excerpt'] )
 				);
 			}
 			?>

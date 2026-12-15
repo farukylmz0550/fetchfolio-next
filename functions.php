@@ -20,6 +20,10 @@ $fetchfolio_next_modules = array(
 	'/inc/template-tags.php',
 	'/inc/rewrite.php',
 	'/inc/comments.php',
+	'/inc/markdown.php',
+	'/inc/technical-files.php',
+	'/inc/sitemap.php',
+	'/inc/seo.php',
 	'/inc/starter-content.php',
 	'/inc/settings-page.php',
 );

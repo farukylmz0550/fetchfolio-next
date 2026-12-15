@@ -78,7 +78,10 @@ function ffn_option_defaults(): array {
 			'font_size'    => 16,
 			'line_height'  => 1.6,
 		),
-		'strings'  => array(),
+		'strings'  => array(
+			'blog_label'       => 'Blog',
+			'blog_description' => 'Notes, guides & updates',
+		),
 	);
 }
 

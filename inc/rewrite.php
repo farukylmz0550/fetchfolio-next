@@ -3,12 +3,14 @@
  * URL handling: rewrite rules, permalinks, canonical redirects.
  *
  * - Blog posts are served from /blog/<slug>.
+ * - Markdown companions (/about.md, /blog/<slug>.md, /home.md, /blog.md)
+ *   get their rewrite rule here and are served by inc/markdown.php.
+ * - Technical files (llms.txt, ai.txt, sitemap.xml) get their rules here
+ *   and are served by inc/technical-files.php and inc/sitemap.php.
+ *   robots.txt is handled by WordPress core (filtered in technical-files).
  * - The homepage lives at /home (the static front page); the root URL
  *   redirects there and the canonical stays /home.
  * - Search queries resolve to the 404 page (no search UI in the theme).
- * - Markdown companion URLs (/about.md, /blog/example-post.md) are
- *   registered here and served by the markdown module added in the
- *   URL/Markdown phase.
  *
  * @package fetchfolio-next
  */
@@ -20,11 +22,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Register theme rewrite rules.
  *
+ * All theme rules live here so the activation flush can register them in
+ * one place; each feature serves its own route in its own module.
+ *
  * @return void
  */
 function ffn_add_rewrite_rules(): void {
+	// Markdown companions: /about.md, /blog/<slug>.md, /home.md, /blog.md.
+	// Registered before the blog rule: rules are matched in registration
+	// order, and the blog rule's [^/]+ would otherwise swallow ".md".
+	add_rewrite_rule( '^(.+)\.md/?$', 'index.php?ffn_markdown=$matches[1]', 'top' );
+
 	// Blog posts at /blog/<slug>; pages keep their own slugs.
 	add_rewrite_rule( '^blog/([^/]+)/?$', 'index.php?name=$matches[1]', 'top' );
+
+	// Theme-generated technical files.
+	add_rewrite_rule( '^llms\.txt/?$', 'index.php?ffn_llms_txt=1', 'top' );
+	add_rewrite_rule( '^ai\.txt/?$', 'index.php?ffn_ai_txt=1', 'top' );
+	add_rewrite_rule( '^sitemap\.xml/?$', 'index.php?ffn_sitemap=1', 'top' );
 }
 add_action( 'init', 'ffn_add_rewrite_rules' );
 
