@@ -85,6 +85,10 @@ function ffn_render_settings_page(): void {
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'fetchfolio-next' ); ?></p></div>
 		<?php endif; ?>
 
+		<?php if ( isset( $_GET['ffn_error'] ) ) : ?>
+			<div class="notice notice-error is-dismissible"><p><?php echo esc_html( ffn_import_error_message( sanitize_key( wp_unslash( $_GET['ffn_error'] ) ) ) ); ?></p></div>
+		<?php endif; ?>
+
 		<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Settings sections', 'fetchfolio-next' ); ?>">
 			<?php foreach ( $tabs as $slug => $label ) : ?>
 				<a class="nav-tab <?php echo $slug === $current ? 'nav-tab-active' : ''; ?>"
@@ -109,6 +113,8 @@ function ffn_render_settings_page(): void {
 			ffn_render_settings_ansi();
 		} elseif ( 'typography' === $current ) {
 			ffn_render_settings_typography();
+		} elseif ( 'io' === $current ) {
+			ffn_render_settings_io();
 		} elseif ( 'social' === $current ) {
 			ffn_render_settings_social();
 		} else {
@@ -644,6 +650,33 @@ function ffn_render_settings_typography(): void {
 }
 
 /**
+ * Render the Import / Export tab.
+ *
+ * @return void
+ */
+function ffn_render_settings_io(): void {
+	?>
+	<h2><?php esc_html_e( 'Export', 'fetchfolio-next' ); ?></h2>
+	<p class="description"><?php esc_html_e( 'Download every theme setting as one JSON file: colors, ANSI colors, typography, profile, homepage texts, ASCII Art, social links and layout.', 'fetchfolio-next' ); ?></p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="ffn_export_settings">
+		<?php wp_nonce_field( 'ffn_export_settings' ); ?>
+		<?php submit_button( __( 'Download JSON', 'fetchfolio-next' ), 'secondary', '', false ); ?>
+	</form>
+
+	<h2><?php esc_html_e( 'Import', 'fetchfolio-next' ); ?></h2>
+	<p class="description"><?php esc_html_e( 'Upload a JSON file exported from this theme. Only settings present in the file are replaced; invalid files are rejected without changing anything.', 'fetchfolio-next' ); ?></p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data">
+		<input type="hidden" name="action" value="ffn_save_settings">
+		<?php wp_nonce_field( 'ffn_save_settings' ); ?>
+		<input type="hidden" name="ffn_tab" value="io">
+		<p><input type="file" name="ffn_import" accept="application/json,.json" required></p>
+		<?php submit_button( __( 'Import settings', 'fetchfolio-next' ), 'secondary', '', false ); ?>
+	</form>
+	<?php
+}
+
+/**
  * Render a placeholder notice for tabs whose module is not built yet.
  *
  * @param string $label Tab label.
@@ -676,6 +709,7 @@ function ffn_save_settings(): void {
 	$input = wp_unslash( $_POST );
 	$tab   = sanitize_key( $input['ffn_tab'] ?? 'general' );
 
+	$import_error = '';
 	if ( 'social' === $tab ) {
 		ffn_save_social_settings( $input );
 	} elseif ( 'homepage' === $tab ) {
@@ -690,6 +724,9 @@ function ffn_save_settings(): void {
 		ffn_save_ansi_settings( $input );
 	} elseif ( 'typography' === $tab ) {
 		ffn_save_typography_settings( $input );
+	} elseif ( 'io' === $tab ) {
+		$import = isset( $_FILES['ffn_import'] ) && is_array( $_FILES['ffn_import'] ) ? $_FILES['ffn_import'] : array();
+		$import_error = ffn_import_settings( $import );
 	} else {
 		ffn_save_general_settings( $input );
 	}
@@ -697,9 +734,10 @@ function ffn_save_settings(): void {
 	wp_safe_redirect(
 		add_query_arg(
 			array(
-				'page'    => 'fetchfolio-next',
-				'tab'     => $tab,
-				'updated' => '1',
+				'page'      => 'fetchfolio-next',
+				'tab'       => $tab,
+				'updated'   => '' === $import_error ? '1' : null,
+				'ffn_error' => '' !== $import_error ? $import_error : null,
 			),
 			admin_url( 'themes.php' )
 		)
@@ -767,20 +805,21 @@ function ffn_save_homepage_settings( array $input ): void {
 }
 
 /**
- * Save the Social Links tab: label, URL, and visibility per row.
+ * Normalize social link rows: label, URL, visibility.
  *
- * @param array<string, mixed> $input Unslashed request data.
- * @return void
+ * Shared by the Social Links form and the settings importer.
+ *
+ * @param array<mixed> $rows Rows with label, url and visible keys.
+ * @return array<int, array{label: string, url: string, visible: bool}>
  */
-function ffn_save_social_settings( array $input ): void {
-	$labels  = ( isset( $input['social_label'] ) && is_array( $input['social_label'] ) ) ? $input['social_label'] : array();
-	$urls    = ( isset( $input['social_url'] ) && is_array( $input['social_url'] ) ) ? $input['social_url'] : array();
-	$visible = ( isset( $input['social_visible'] ) && is_array( $input['social_visible'] ) ) ? $input['social_visible'] : array();
-
+function ffn_normalize_social_links( array $rows ): array {
 	$links = array();
-	foreach ( $labels as $index => $raw_label ) {
-		$label = sanitize_text_field( (string) $raw_label );
-		$url   = trim( (string) ( $urls[ $index ] ?? '' ) );
+	foreach ( $rows as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$label = sanitize_text_field( (string) ( $row['label'] ?? '' ) );
+		$url   = trim( (string) ( $row['url'] ?? '' ) );
 		if ( '' !== $url && ! preg_match( '~^https?://~i', $url ) ) {
 			$url = 'https://' . $url;
 		}
@@ -802,33 +841,54 @@ function ffn_save_social_settings( array $input ): void {
 		$links[] = array(
 			'label'   => $label,
 			'url'     => $url,
-			'visible' => ! empty( $visible[ $index ] ),
+			'visible' => ! empty( $row['visible'] ),
 		);
 	}
 	// Hard cap: the homepage shows at most 6 social links.
-	$links = array_slice( $links, 0, 6 );
-	ffn_update_option( 'social', $links );
+	return array_slice( $links, 0, 6 );
 }
 
 /**
- * Save the Profile tab: ordered fields and block alignment.
- *
- * Rows arrive in display order (the move buttons reorder the DOM), so the
- * POST order is the stored order. Completely empty rows are dropped; a
- * row with only one of label/value filled is kept so nothing typed is lost.
+ * Save the Social Links tab: label, URL, and visibility per row.
  *
  * @param array<string, mixed> $input Unslashed request data.
  * @return void
  */
-function ffn_save_profile_settings( array $input ): void {
-	$labels  = ( isset( $input['profile_label'] ) && is_array( $input['profile_label'] ) ) ? $input['profile_label'] : array();
-	$values  = ( isset( $input['profile_value'] ) && is_array( $input['profile_value'] ) ) ? $input['profile_value'] : array();
-	$visible = ( isset( $input['profile_visible'] ) && is_array( $input['profile_visible'] ) ) ? $input['profile_visible'] : array();
+function ffn_save_social_settings( array $input ): void {
+	$labels  = ( isset( $input['social_label'] ) && is_array( $input['social_label'] ) ) ? $input['social_label'] : array();
+	$urls    = ( isset( $input['social_url'] ) && is_array( $input['social_url'] ) ) ? $input['social_url'] : array();
+	$visible = ( isset( $input['social_visible'] ) && is_array( $input['social_visible'] ) ) ? $input['social_visible'] : array();
 
+	$rows = array();
+	foreach ( $labels as $index => $label ) {
+		$rows[] = array(
+			'label'   => $label,
+			'url'     => $urls[ $index ] ?? '',
+			'visible' => $visible[ $index ] ?? false,
+		);
+	}
+
+	ffn_update_option( 'social', ffn_normalize_social_links( $rows ) );
+}
+
+/**
+ * Normalize ordered profile rows: label, value, visibility.
+ *
+ * Shared by the Profile form and the settings importer. Completely empty
+ * rows are dropped; a row with only one of label/value filled is kept so
+ * nothing typed is lost.
+ *
+ * @param array<mixed> $rows Rows with label, value and visible keys.
+ * @return array<int, array{label: string, value: string, visible: bool}>
+ */
+function ffn_normalize_profile_fields( array $rows ): array {
 	$fields = array();
-	foreach ( $labels as $index => $raw_label ) {
-		$label = sanitize_text_field( (string) $raw_label );
-		$value = sanitize_text_field( (string) ( $values[ $index ] ?? '' ) );
+	foreach ( $rows as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$label = sanitize_text_field( (string) ( $row['label'] ?? '' ) );
+		$value = sanitize_text_field( (string) ( $row['value'] ?? '' ) );
 
 		// Skip rows the user left completely empty.
 		if ( '' === $label && '' === $value ) {
@@ -838,10 +898,37 @@ function ffn_save_profile_settings( array $input ): void {
 		$fields[] = array(
 			'label'   => $label,
 			'value'   => $value,
-			'visible' => ! empty( $visible[ $index ] ),
+			'visible' => ! empty( $row['visible'] ),
 		);
 	}
-	ffn_update_option( 'profile', $fields );
+
+	return $fields;
+}
+
+/**
+ * Save the Profile tab: ordered fields and block alignment.
+ *
+ * Rows arrive in display order (the move buttons reorder the DOM), so the
+ * POST order is the stored order.
+ *
+ * @param array<string, mixed> $input Unslashed request data.
+ * @return void
+ */
+function ffn_save_profile_settings( array $input ): void {
+	$labels  = ( isset( $input['profile_label'] ) && is_array( $input['profile_label'] ) ) ? $input['profile_label'] : array();
+	$values  = ( isset( $input['profile_value'] ) && is_array( $input['profile_value'] ) ) ? $input['profile_value'] : array();
+	$visible = ( isset( $input['profile_visible'] ) && is_array( $input['profile_visible'] ) ) ? $input['profile_visible'] : array();
+
+	$rows = array();
+	foreach ( $labels as $index => $label ) {
+		$rows[] = array(
+			'label'   => $label,
+			'value'   => $values[ $index ] ?? '',
+			'visible' => $visible[ $index ] ?? false,
+		);
+	}
+
+	ffn_update_option( 'profile', ffn_normalize_profile_fields( $rows ) );
 
 	$layout          = ffn_get_option( 'profile_layout' );
 	$align           = sanitize_key( $input['profile_align'] ?? 'left' );
@@ -919,6 +1006,27 @@ function ffn_save_colors_settings( array $input ): void {
 }
 
 /**
+ * Normalize the 16 ANSI colors, falling back per key.
+ *
+ * Shared by the ANSI Colors form and the settings importer.
+ *
+ * @param mixed                $posted   Raw color values.
+ * @param array<string, string> $fallback Colors used for missing or invalid entries.
+ * @return array<string, string>
+ */
+function ffn_normalize_ansi_colors( $posted, array $fallback ): array {
+	$defaults = ffn_option_defaults()['ansi'];
+	$palette  = array();
+
+	foreach ( $defaults as $key => $default ) {
+		$color           = is_array( $posted ) ? sanitize_hex_color( (string) ( $posted[ $key ] ?? '' ) ) : null;
+		$palette[ $key ] = $color ? $color : ( $fallback[ $key ] ?? $default );
+	}
+
+	return $palette;
+}
+
+/**
  * Save the ANSI Colors tab: one hex value per standard color.
  *
  * Invalid values fall back to the current color so a typo never wipes a
@@ -928,49 +1036,52 @@ function ffn_save_colors_settings( array $input ): void {
  * @return void
  */
 function ffn_save_ansi_settings( array $input ): void {
-	$defaults = ffn_option_defaults()['ansi'];
-	$current  = ffn_ansi_palette();
-	$posted   = is_array( $input['ansi'] ?? null ) ? $input['ansi'] : array();
-	$palette  = array();
-
-	foreach ( $defaults as $key => $default ) {
-		$color           = sanitize_hex_color( (string) ( $posted[ $key ] ?? '' ) );
-		$palette[ $key ] = $color ? $color : $current[ $key ];
-	}
+	$palette = ffn_normalize_ansi_colors( $input['ansi'] ?? array(), ffn_ansi_palette() );
 
 	if ( ! empty( $input['ansi_reset'] ) ) {
-		$palette = $defaults;
+		$palette = ffn_option_defaults()['ansi'];
 	}
 
 	ffn_update_option( 'ansi', $palette );
 }
 
 /**
- * Save the Typography tab: three font choices, base size and line height.
+ * Normalize typography fields against a fallback.
  *
- * Unknown font keys and out-of-range numbers are clamped, never stored.
+ * Shared by the Typography form and the settings importer. Unknown font
+ * keys are ignored and numbers are clamped to the supported ranges.
+ *
+ * @param array<string, mixed> $input    Raw fields.
+ * @param array<string, mixed> $fallback Current values.
+ * @return array<string, mixed>
+ */
+function ffn_normalize_typography( array $input, array $fallback ): array {
+	$stacks = ffn_font_stacks();
+
+	foreach ( array( 'heading_font', 'body_font', 'terminal_font' ) as $key ) {
+		$font = sanitize_key( (string) ( $input[ $key ] ?? '' ) );
+		if ( isset( $stacks[ $font ] ) ) {
+			$fallback[ $key ] = $font;
+		}
+	}
+
+	$fallback['font_size'] = is_numeric( $input['font_size'] ?? null )
+		? max( 12, min( 22, (float) $input['font_size'] ) )
+		: $fallback['font_size'];
+
+	$fallback['line_height'] = is_numeric( $input['line_height'] ?? null )
+		? max( 1.2, min( 2.4, (float) $input['line_height'] ) )
+		: $fallback['line_height'];
+
+	return $fallback;
+}
+
+/**
+ * Save the Typography tab: three font choices, base size and line height.
  *
  * @param array<string, mixed> $input Unslashed request data.
  * @return void
  */
 function ffn_save_typography_settings( array $input ): void {
-	$typography = ffn_typography();
-	$stacks     = ffn_font_stacks();
-
-	foreach ( array( 'heading_font', 'body_font', 'terminal_font' ) as $key ) {
-		$font = sanitize_key( (string) ( $input[ $key ] ?? '' ) );
-		if ( isset( $stacks[ $font ] ) ) {
-			$typography[ $key ] = $font;
-		}
-	}
-
-	$typography['font_size'] = is_numeric( $input['font_size'] ?? null )
-		? max( 12, min( 22, (float) $input['font_size'] ) )
-		: $typography['font_size'];
-
-	$typography['line_height'] = is_numeric( $input['line_height'] ?? null )
-		? max( 1.2, min( 2.4, (float) $input['line_height'] ) )
-		: $typography['line_height'];
-
-	ffn_update_option( 'typography', $typography );
+	ffn_update_option( 'typography', ffn_normalize_typography( $input, ffn_typography() ) );
 }

@@ -256,19 +256,20 @@ function ffn_color_palette( string $mode ): array {
 }
 
 /**
- * Sanitize one posted palette, falling back to the current value per key.
+ * Sanitize one posted palette, falling back to a base palette per key.
  *
- * @param mixed  $raw  Raw posted values.
- * @param string $mode `dark` or `light`.
+ * @param mixed                     $raw      Raw posted values.
+ * @param string                    $mode     `dark` or `light`.
+ * @param array<string, string>|null $fallback Base palette; defaults to the current one.
  * @return array<string, string>
  */
-function ffn_sanitize_palette( $raw, string $mode ): array {
-	$current = ffn_color_palette( $mode );
+function ffn_sanitize_palette( $raw, string $mode, ?array $fallback = null ): array {
+	$current = $fallback ?? ffn_color_palette( $mode );
 	$clean   = array();
 
 	foreach ( ffn_color_keys() as $key => $label ) {
 		$color         = is_array( $raw ) ? sanitize_hex_color( (string) ( $raw[ $key ] ?? '' ) ) : null;
-		$clean[ $key ] = $color ? $color : $current[ $key ];
+		$clean[ $key ] = $color ? $color : ( $current[ $key ] ?? '#000000' );
 	}
 
 	return $clean;

@@ -29,6 +29,7 @@ $fetchfolio_next_modules = array(
 	'/inc/license-page.php',
 	'/inc/starter-content.php',
 	'/inc/settings-page.php',
+	'/inc/settings-transfer.php',
 );
 
 foreach ( $fetchfolio_next_modules as $fetchfolio_next_module ) {

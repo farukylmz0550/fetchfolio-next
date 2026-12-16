@@ -71,7 +71,8 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `seo.php` — meta description, JSON-LD (WebSite/BlogPosting/WebPage), upload-time image alt defaults
 - `license-page.php` — `/licenses` query handling and section content (MIT + attributions)
 - `starter-content.php` — first-activation pages (about, projects, blog, privacy), reading settings
-- `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler (General, Homepage, Profile, ASCII Art, Colors, ANSI Colors, Typography, Social Links functional)
+- `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler (every tab functional)
+- `settings-transfer.php` — JSON export of all `ffn_*` groups and validated import (per-group sanitizers, nothing written on invalid files)
 
 **`css/` — styling only, split by concern:**
 
