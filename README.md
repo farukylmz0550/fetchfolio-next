@@ -46,6 +46,7 @@ Pages, posts, post authors, categories, tags, archives, 404 page, navigation, st
 
 - `/licenses` — theme-owned license page (GPL-3.0 full text and third-party attributions), not editable in the dashboard and not linked from the homepage
 - `/privacy-policy` — user-editable privacy policy page created on first activation
+- Consent banner — keeps the visitor's choice in the browser; when the WP Consent API plugin is active the choice is also recorded for consent-aware plugins (such as WP Statistics) under an opt-in model
 
 ### SEO and Structured Data
 
