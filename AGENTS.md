@@ -65,6 +65,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `typography.php` — local font stacks, validated typography settings, and their CSS custom properties
 - `rewrite.php` — all theme rewrite rules (`/blog/<slug>`, `.md`, `llms.txt`, `ai.txt`, `/sitemap.xml`, `/licenses`), blog permalinks, `/home` canonical and root redirect, search-to-404 blocking
 - `comments.php` — comment feature disabled site-wide (comments, pings, comment feeds, comment REST routes)
+- `consent.php` — WP Consent API integration: opt-in consent type declared by the banner
 - `markdown.php` — `.md` companion URLs: HTML-to-Markdown converter and Markdown responses for pages, posts, blog index, homepage, license page
 - `technical-files.php` — `robots.txt` policy (core filter), `ai.txt`, `llms.txt`
 - `sitemap.php` — theme `/sitemap.xml`; disables the core sitemap (`wp_sitemaps_enabled`)
@@ -84,7 +85,8 @@ Structure created in Phase 1. The repository root **is** the theme directory
 **`assets/`** — files shipped with the theme (`ascii-art.txt` default, `js/preferences.js`, icons, images).
 
 **JavaScript** — front end: one file only, `assets/js/preferences.js`
-(theme toggle + consent banner, progressive enhancement; core content
+(theme toggle + consent banner, which records the choice in the WP Consent
+API when that plugin is active; progressive enhancement; core content
 works without it). Admin: `assets/js/settings.js` adds, removes and
 reorders the repeatable Social Links rows on the settings
 screen — a feature that cannot be done server-side without a page reload.
@@ -153,7 +155,7 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
 - **Kept from the original:** starter content on first activation, privacy
   page, consent banner.
 - **Dropped from the original:** Polylang language switcher, `/admin`
-  shortcut, WP Statistics consent integration, site search (grep prompt,
+  shortcut, site search (grep prompt,
   search form, search results page — `?s=` resolves to 404, user decision).
 - **Comments are removed** (user decision): no comment template, comment
   form, or settings toggle. While the theme is active, comments and pings
@@ -164,6 +166,13 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
   its feature set (homepage profile rows, block alignment, profile import
   group) are gone. The homepage shows the terminal identity, section nav,
   about text, and social links.
+- **Consent integration** (user decision): the banner is the site's consent
+  management provider. When the WP Consent API plugin is active,
+  `inc/consent.php` declares an opt-in consent type and `preferences.js`
+  records the choice (`statistics`, `statistics-anonymous`, `marketing`) so
+  WP Statistics and other consent-aware plugins honor it. Without the
+  plugin the banner keeps its own `localStorage` memory and nothing else
+  changes.
 - **Every homepage nav row text is user-editable** (user decision): the
   section labels (page titles), the value texts, and the Blog row's label
   and description must all be editable in the settings GUI. The Blog label

@@ -22,6 +22,7 @@ $fetchfolio_next_modules = array(
 	'/inc/typography.php',
 	'/inc/rewrite.php',
 	'/inc/comments.php',
+	'/inc/consent.php',
 	'/inc/markdown.php',
 	'/inc/technical-files.php',
 	'/inc/sitemap.php',
