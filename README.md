@@ -6,14 +6,13 @@ It preserves the design philosophy, user experience, and functionality of the or
 
 - **Repository:** `fetchfolio-next`
 - **Project type:** WordPress Theme
-- **License:** MIT
+- **License:** GPL-3.0
 - **Target version:** 1.0.0
 
 ## Design Principles
 
 - Terminal-inspired aesthetics
 - Text-oriented interface
-- Information-dense profile presentation
 - Simple and intuitive navigation
 - ASCII Art support with ANSI color codes
 - Extensive user customization through the WordPress admin GUI
@@ -26,18 +25,17 @@ FetchFolio Next is a standalone WordPress theme. It does not depend on a compani
 ### Terminal Identity
 
 - Terminal-like text layout with a `fetch@folio` section
-- Profile information and text-based social links (`[gh]`, `[yt]`, `[mk]`, ...)
+- Text-based social links (`[gh]`, `[yt]`, `[mk]`, ...)
 - ASCII Art that scales to any screen size without scrolling, preserving character proportions and ANSI colors
 
 ### Customization (GUI only)
 
 All customization is available through the WordPress administration panel — no CSS, PHP, HTML, or JavaScript editing is required:
 
-- Homepage content: `fetch@folio`, `about:` text, profile information, interests, technical details, ASCII Art, social links, field order and visibility
+- Homepage content: `fetch@folio`, `about:` text, ASCII Art, social links
 - Color palettes: predefined and custom palettes, light and dark appearance
 - ANSI colors: all 16 standard colors managed independently from the site palette
 - Typography: system, monospace, and proportional fonts for headings, body, and terminal sections
-- Profile layout: add, remove, edit, reorder, hide/show, and align fields
 - Import and export of all settings as JSON
 
 ### WordPress Compatibility
@@ -46,7 +44,7 @@ Pages, posts, post authors, categories, tags, archives, 404 page, navigation, st
 
 ### License and Privacy
 
-- `/licenses` — theme-owned license page (MIT full text and third-party attributions), not editable in the dashboard and not linked from the homepage
+- `/licenses` — theme-owned license page (GPL-3.0 full text and third-party attributions), not editable in the dashboard and not linked from the homepage
 - `/privacy-policy` — user-editable privacy policy page created on first activation
 
 ### SEO and Structured Data
@@ -86,7 +84,7 @@ Full keyboard navigation, screen reader compatibility, sufficient color contrast
 
 ### Content Portability
 
-Posts and pages use the standard WordPress content system. All theme settings, profile information, ASCII Art, and social links are exportable so switching themes never breaks content.
+Posts and pages use the standard WordPress content system. All theme settings, ASCII Art, and social links are exportable so switching themes never breaks content.
 
 ## Requirements
 
@@ -116,7 +114,7 @@ Key rules:
 
 ## Third-Party Attributions
 
-Third-party technologies, libraries, code, and resources requiring attribution are credited here and on the theme's license page at `/licenses`. The project's MIT license does not override the licensing requirements of third-party components.
+Third-party technologies, libraries, code, and resources requiring attribution are credited here and on the theme's license page at `/licenses`. The project's GPL-3.0 license does not override the licensing requirements of third-party components.
 
 - **FetchFolio (original theme)** — https://github.com/farukylmz0550/fetchfolio. Page structures, layout, user experience, navigation logic, and terminal aesthetics are preserved from the original FetchFolio theme; portions of its code (including the HTML-to-Markdown conversion and the bundled default ASCII Art) were reviewed and adapted for this theme. The original theme is licensed under the GNU General Public License v3.0.
 - **WordPress** — this theme runs on WordPress and uses its PHP theme APIs. WordPress is installed separately and is not bundled with the theme. WordPress is licensed under the GNU General Public License v2.0 or later (https://wordpress.org/about/license/).
@@ -127,4 +125,4 @@ The original FetchFolio repository (https://github.com/farukylmz0550/fetchfolio)
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
