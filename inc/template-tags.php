@@ -250,6 +250,23 @@ function ffn_render_social_links(): void {
 }
 
 /**
+ * Layout of the profile block: horizontal alignment of the whole section.
+ *
+ * The stored value is validated against the allowed list so a stale or
+ * hand-edited option can never inject an arbitrary class name.
+ *
+ * @return array{align: string}
+ */
+function ffn_profile_layout(): array {
+	$layout = ffn_get_option( 'profile_layout' );
+	$align  = is_array( $layout ) ? (string) ( $layout['align'] ?? 'left' ) : 'left';
+
+	return array(
+		'align' => in_array( $align, array( 'left', 'center', 'right' ), true ) ? $align : 'left',
+	);
+}
+
+/**
  * Render the profile fields as terminal key/value rows.
  *
  * @return void
@@ -260,11 +277,16 @@ function ffn_render_profile_fields(): void {
 		return;
 	}
 
-	echo '<dl class="profile-fields">';
+	$align = ffn_profile_layout()['align'];
+
+	printf(
+		'<dl class="profile-fields profile-align-%s">',
+		esc_attr( $align )
+	);
 	foreach ( $fields as $field ) {
 		printf(
-			'<div class="profile-row"><dt class="key">%s:</dt><dd class="value">%s</dd></div>',
-			esc_html( $field['label'] ),
+			'<div class="profile-row"><dt class="key">%s</dt><dd class="value">%s</dd></div>',
+			esc_html( '' !== $field['label'] ? $field['label'] . ':' : '' ),
 			esc_html( $field['value'] )
 		);
 	}

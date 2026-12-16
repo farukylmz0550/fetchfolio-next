@@ -57,3 +57,16 @@ Only loaded on Appearance -> FetchFolio Next.
 .ffn-social-row .ffn-social-remove {
 	margin-left: auto;
 }
+
+/* Move up/down buttons shared by the repeatable rows */
+.ffn-social-row .ffn-row-move {
+	display: inline-flex;
+	gap: 4px;
+	padding-bottom: 4px;
+}
+
+.ffn-social-row .ffn-row-move .button {
+	min-width: 32px;
+	padding: 0 8px;
+	text-align: center;
+}

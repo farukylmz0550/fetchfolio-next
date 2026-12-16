@@ -69,7 +69,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `seo.php` — meta description, JSON-LD (WebSite/BlogPosting/WebPage), upload-time image alt defaults
 - `license-page.php` — `/licenses` query handling and section content (MIT + attributions)
 - `starter-content.php` — first-activation pages (about, projects, blog, privacy), reading settings
-- `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler (General, Social Links functional)
+- `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler (General, Profile, Social Links functional)
 
 **`css/` — styling only, split by concern:**
 
@@ -82,10 +82,10 @@ Structure created in Phase 1. The repository root **is** the theme directory
 
 **JavaScript** — front end: one file only, `assets/js/preferences.js`
 (theme toggle + consent banner, progressive enhancement; core content
-works without it). Admin: `assets/js/settings.js` adds and removes the
-repeatable Social Links rows on the settings screen — a feature that
-cannot be done server-side without a page reload. New scripts require a
-feature that cannot be done server-side.
+works without it). Admin: `assets/js/settings.js` adds, removes and
+reorders the repeatable Social Links and Profile rows on the settings
+screen — a feature that cannot be done server-side without a page reload.
+New scripts require a feature that cannot be done server-side.
 
 Do not mix PHP logic into templates beyond rendering data provided by modules.
 

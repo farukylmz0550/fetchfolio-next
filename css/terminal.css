@@ -199,6 +199,25 @@ Visual values mirror the original FetchFolio site.css.
 	margin: 0;
 }
 
+/* Alignment of the whole profile block (Profile tab setting). */
+.profile-fields.profile-align-center .profile-row {
+	justify-content: center;
+	text-align: center;
+}
+
+.profile-fields.profile-align-right .profile-row {
+	justify-content: flex-end;
+	text-align: right;
+}
+
+@media (max-width: 480px) {
+	/* Narrow screens always read left-aligned: centered/right text wraps badly. */
+	.profile-fields .profile-row {
+		justify-content: flex-start;
+		text-align: left;
+	}
+}
+
 /* Social links: clickable text labels, no platform logos */
 .social-links {
 	display: flex;

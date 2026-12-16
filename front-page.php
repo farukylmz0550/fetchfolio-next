@@ -18,6 +18,8 @@ get_header();
 		</h1>
 		<div class="separator" aria-hidden="true">-------------------------------------</div>
 
+		<?php ffn_render_profile_fields(); ?>
+
 		<nav class="section-nav" aria-label="<?php esc_attr_e( 'Sections', 'fetchfolio-next' ); ?>">
 			<?php
 			foreach ( ffn_home_nav_items() as $ffn_item ) {
