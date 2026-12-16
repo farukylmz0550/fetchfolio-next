@@ -29,7 +29,7 @@ add_filter( 'query_vars', 'ffn_license_query_vars' );
 /**
  * Sections of the license page: title plus trusted HTML body.
  *
- * The MIT text is read from the theme's LICENSE file so the page can
+ * The license text is read from the theme's LICENSE file so the page can
  * never drift from the repository. Attribution wording matches
  * README.md (spec §13.3 requires both).
  *
@@ -39,12 +39,12 @@ function ffn_license_sections(): array {
 	$license_file = get_template_directory() . '/LICENSE';
 	$license_text = is_readable( $license_file ) ? (string) file_get_contents( $license_file ) : '';
 
-	$mit_html = '<p>' . esc_html__(
-		'FetchFolio Next is released under the MIT License. The full license text follows.',
+	$license_html = '<p>' . esc_html__(
+		'FetchFolio Next is released under the GNU General Public License v3.0. The full license text follows.',
 		'fetchfolio-next'
 	) . '</p>';
 	if ( '' !== $license_text ) {
-		$mit_html .= '<pre class="ffn-license-text">' . esc_html( $license_text ) . '</pre>';
+		$license_html .= '<pre class="ffn-license-text">' . esc_html( $license_text ) . '</pre>';
 	}
 
 	$attributions_html = '<ul>'
@@ -64,8 +64,8 @@ function ffn_license_sections(): array {
 
 	return array(
 		array(
-			'title' => __( 'MIT License', 'fetchfolio-next' ),
-			'html'  => $mit_html,
+			'title' => __( 'GNU General Public License v3.0', 'fetchfolio-next' ),
+			'html'  => $license_html,
 		),
 		array(
 			'title' => __( 'Third-party attributions', 'fetchfolio-next' ),

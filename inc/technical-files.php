@@ -149,7 +149,7 @@ function ffn_serve_llms_txt(): void {
 	}
 	$lines[] = '- Markdown homepage: ' . untrailingslashit( ffn_home_url() ) . '.md';
 	$lines[] = '- [Technologies & Licenses](' . untrailingslashit( home_url( '/licenses/' ) ) . '.md) — '
-		. __( 'MIT license and third-party attributions.', 'fetchfolio-next' );
+		. __( 'GNU GPL v3.0 license and third-party attributions.', 'fetchfolio-next' );
 	$lines[] = '';
 
 	$lines[] = '## Pages';

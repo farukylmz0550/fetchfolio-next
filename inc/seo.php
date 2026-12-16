@@ -28,7 +28,7 @@ function ffn_meta_description(): void {
 
 	$description = '';
 	if ( get_query_var( 'ffn_license' ) ) {
-		$description = __( 'MIT license and third-party attributions for FetchFolio Next.', 'fetchfolio-next' );
+		$description = __( 'GNU GPL v3.0 license and third-party attributions for FetchFolio Next.', 'fetchfolio-next' );
 	} elseif ( is_front_page() ) {
 		$home        = ffn_get_option( 'home' );
 		$description = ffn_plain_text( (string) ( $home['about_text'] ?? '' ) );

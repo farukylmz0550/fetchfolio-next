@@ -4,7 +4,7 @@
 **Project Name:** FetchFolio Next  
 **Repository:** `fetchfolio-next`  
 **Project Type:** WordPress Theme  
-**License:** MIT  
+**License:** GPL-3.0  
 **Target Version:** 1.0.0
 
 ---
@@ -475,7 +475,7 @@ Interface strings must be customizable, and the theme must not depend on an exte
 
 A license page must be included in the theme.
 
-- It must display the MIT license.
+- It must display the GNU General Public License v3.0.
 - It must not be editable by the website user.
 - It must not be linked from the homepage.
 - It must be accessible through its own URL.
@@ -498,7 +498,7 @@ Required attributions must appear in both:
 - The repository's `README.md`.
 - The website's license page.
 
-The project's MIT license does not override the licensing requirements of third-party components.
+The project's GPL-3.0 license does not override the licensing requirements of third-party components.
 
 ## 14. Responsive Design
 
@@ -600,7 +600,7 @@ New repository name:
 
 License:
 
-`MIT`
+`GPL-3.0`
 
 ### 19.2. AGENTS.md
 
