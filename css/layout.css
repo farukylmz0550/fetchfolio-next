@@ -150,7 +150,10 @@ body.page .terminal-window {
 /* Homepage: ASCII Art left, info column right */
 body.home .terminal-body {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(280px, auto);
+	grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+	/* One row capped at the visible body height: the art scales to the
+	   window, while longer info content overflows into the normal scroll. */
+	grid-template-rows: minmax(0, 1fr);
 	gap: 30px;
 	padding: 20px;
 	align-items: start;
@@ -178,6 +181,7 @@ body.home .terminal-body {
 
 	body.home .terminal-body {
 		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto;
 		gap: 16px;
 		padding: 16px;
 	}
