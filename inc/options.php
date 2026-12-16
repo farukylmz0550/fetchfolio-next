@@ -80,8 +80,8 @@ function ffn_option_defaults(): array {
 			'heading_font' => 'monospace',
 			'body_font'    => 'monospace',
 			'terminal_font'=> 'monospace',
-			'font_size'    => 16,
-			'line_height'  => 1.6,
+			'font_size'    => 14,
+			'line_height'  => 1.8,
 		),
 		'strings'  => array(
 			'blog_label'       => 'Blog',

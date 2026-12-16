@@ -98,10 +98,9 @@ Visual values mirror the original FetchFolio site.css.
 
 /* Homepage info column */
 .fetch-info {
-	font-size: 14px;
-	line-height: 1.8;
+	font-size: inherit;
+	line-height: inherit;
 	/* shrinks to leftover space, never below 280px — wraps instead of overflowing */
-	flex: 1 1 280px;
 	min-width: 280px;
 	overflow-wrap: anywhere;
 }

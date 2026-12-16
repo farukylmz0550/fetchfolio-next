@@ -110,8 +110,8 @@ body.page .terminal-window {
 /* Terminal body: scrolls inside the window */
 .terminal-body {
 	padding: 20px;
-	font-size: 14px;
-	line-height: 1.8;
+	font-size: var(--ff-font-size);
+	line-height: var(--ff-line-height);
 	overflow-y: auto;
 	overflow-x: hidden; /* no horizontal scrollbar; wide content wraps */
 	flex: 1;

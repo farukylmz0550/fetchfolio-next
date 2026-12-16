@@ -104,6 +104,8 @@ function ffn_render_settings_page(): void {
 			ffn_render_settings_colors();
 		} elseif ( 'ansi' === $current ) {
 			ffn_render_settings_ansi();
+		} elseif ( 'typography' === $current ) {
+			ffn_render_settings_typography();
 		} elseif ( 'social' === $current ) {
 			ffn_render_settings_social();
 		} else {
@@ -513,6 +515,65 @@ function ffn_render_settings_ansi(): void {
 }
 
 /**
+ * Render the Typography tab form.
+ *
+ * @return void
+ */
+function ffn_render_settings_typography(): void {
+	$typography = ffn_typography();
+	$stacks     = ffn_font_stacks();
+	$fonts      = array(
+		'heading_font'  => __( 'Headings', 'fetchfolio-next' ),
+		'body_font'     => __( 'Body text', 'fetchfolio-next' ),
+		'terminal_font' => __( 'Terminal and ASCII Art', 'fetchfolio-next' ),
+	);
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="ffn_save_settings">
+		<?php wp_nonce_field( 'ffn_save_settings' ); ?>
+		<input type="hidden" name="ffn_tab" value="typography">
+
+		<h2><?php esc_html_e( 'Fonts', 'fetchfolio-next' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Only fonts already installed on the visitor device are used; no external font service is loaded.', 'fetchfolio-next' ); ?></p>
+		<table class="form-table" role="presentation"><tbody>
+			<?php foreach ( $fonts as $ffn_key => $ffn_label ) : ?>
+				<tr>
+					<th scope="row"><label for="ffn_<?php echo esc_attr( $ffn_key ); ?>"><?php echo esc_html( $ffn_label ); ?></label></th>
+					<td>
+						<select id="ffn_<?php echo esc_attr( $ffn_key ); ?>" name="<?php echo esc_attr( $ffn_key ); ?>">
+							<?php foreach ( $stacks as $ffn_slug => $ffn_stack ) : ?>
+								<option value="<?php echo esc_attr( $ffn_slug ); ?>" <?php selected( $typography[ $ffn_key ], $ffn_slug ); ?>><?php echo esc_html( $ffn_stack['label'] ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+				</tr>
+			<?php endforeach; ?>
+		</tbody></table>
+
+		<h2><?php esc_html_e( 'Size', 'fetchfolio-next' ); ?></h2>
+		<table class="form-table" role="presentation"><tbody>
+			<tr>
+				<th scope="row"><label for="ffn_font_size"><?php esc_html_e( 'Font size', 'fetchfolio-next' ); ?></label></th>
+				<td>
+					<input type="number" id="ffn_font_size" name="font_size" min="12" max="22" step="1" value="<?php echo esc_attr( (string) (int) $typography['font_size'] ); ?>"> px
+					<p class="description"><?php esc_html_e( 'Base size of the terminal text (12–22 px).', 'fetchfolio-next' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="ffn_line_height"><?php esc_html_e( 'Line height', 'fetchfolio-next' ); ?></label></th>
+				<td>
+					<input type="number" id="ffn_line_height" name="line_height" min="1.2" max="2.4" step="0.1" value="<?php echo esc_attr( (string) $typography['line_height'] ); ?>">
+					<p class="description"><?php esc_html_e( 'Spacing between lines (1.2–2.4).', 'fetchfolio-next' ); ?></p>
+				</td>
+			</tr>
+		</tbody></table>
+
+		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+	</form>
+	<?php
+}
+
+/**
  * Render a placeholder notice for tabs whose module is not built yet.
  *
  * @param string $label Tab label.
@@ -555,6 +616,8 @@ function ffn_save_settings(): void {
 		ffn_save_colors_settings( $input );
 	} elseif ( 'ansi' === $tab ) {
 		ffn_save_ansi_settings( $input );
+	} elseif ( 'typography' === $tab ) {
+		ffn_save_typography_settings( $input );
 	} else {
 		ffn_save_general_settings( $input );
 	}
@@ -768,4 +831,34 @@ function ffn_save_ansi_settings( array $input ): void {
 	}
 
 	ffn_update_option( 'ansi', $palette );
+}
+
+/**
+ * Save the Typography tab: three font choices, base size and line height.
+ *
+ * Unknown font keys and out-of-range numbers are clamped, never stored.
+ *
+ * @param array<string, mixed> $input Unslashed request data.
+ * @return void
+ */
+function ffn_save_typography_settings( array $input ): void {
+	$typography = ffn_typography();
+	$stacks     = ffn_font_stacks();
+
+	foreach ( array( 'heading_font', 'body_font', 'terminal_font' ) as $key ) {
+		$font = sanitize_key( (string) ( $input[ $key ] ?? '' ) );
+		if ( isset( $stacks[ $font ] ) ) {
+			$typography[ $key ] = $font;
+		}
+	}
+
+	$typography['font_size'] = is_numeric( $input['font_size'] ?? null )
+		? max( 12, min( 22, (float) $input['font_size'] ) )
+		: $typography['font_size'];
+
+	$typography['line_height'] = is_numeric( $input['line_height'] ?? null )
+		? max( 1.2, min( 2.4, (float) $input['line_height'] ) )
+		: $typography['line_height'];
+
+	ffn_update_option( 'typography', $typography );
 }

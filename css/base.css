@@ -26,6 +26,9 @@ from theme settings in later phases.
 
 	--ff-font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", "Courier New", monospace;
 	--ff-font-body: var(--ff-font-mono);
+	--ff-font-heading: var(--ff-font-mono);
+	--ff-font-size: 14px;
+	--ff-line-height: 1.8;
 }
 
 :root[data-theme="light"] {
@@ -126,6 +129,7 @@ body::after {
 
 h1, h2, h3, h4, h5, h6 {
 	line-height: 1.4;
+	font-family: var(--ff-font-heading);
 }
 
 a {
