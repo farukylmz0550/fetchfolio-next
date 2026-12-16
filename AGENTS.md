@@ -70,7 +70,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `seo.php` — meta description, JSON-LD (WebSite/BlogPosting/WebPage), upload-time image alt defaults
 - `license-page.php` — `/licenses` query handling and section content (MIT + attributions)
 - `starter-content.php` — first-activation pages (about, projects, blog, privacy), reading settings
-- `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler (General, Profile, ASCII Art, Colors, Social Links functional)
+- `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler (General, Profile, ASCII Art, Colors, ANSI Colors, Social Links functional)
 
 **`css/` — styling only, split by concern:**
 

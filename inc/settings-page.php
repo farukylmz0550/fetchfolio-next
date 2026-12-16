@@ -102,6 +102,8 @@ function ffn_render_settings_page(): void {
 			ffn_render_settings_ascii();
 		} elseif ( 'colors' === $current ) {
 			ffn_render_settings_colors();
+		} elseif ( 'ansi' === $current ) {
+			ffn_render_settings_ansi();
 		} elseif ( 'social' === $current ) {
 			ffn_render_settings_social();
 		} else {
@@ -456,6 +458,61 @@ function ffn_render_settings_colors(): void {
 }
 
 /**
+ * Render the ANSI Colors tab form.
+ *
+ * @return void
+ */
+function ffn_render_settings_ansi(): void {
+	$palette = ffn_ansi_palette();
+	$labels  = array(
+		'black'          => __( 'Black', 'fetchfolio-next' ),
+		'red'            => __( 'Red', 'fetchfolio-next' ),
+		'green'          => __( 'Green', 'fetchfolio-next' ),
+		'yellow'         => __( 'Yellow', 'fetchfolio-next' ),
+		'blue'           => __( 'Blue', 'fetchfolio-next' ),
+		'magenta'        => __( 'Magenta', 'fetchfolio-next' ),
+		'cyan'           => __( 'Cyan', 'fetchfolio-next' ),
+		'white'          => __( 'White', 'fetchfolio-next' ),
+		'bright-black'   => __( 'Bright black', 'fetchfolio-next' ),
+		'bright-red'     => __( 'Bright red', 'fetchfolio-next' ),
+		'bright-green'   => __( 'Bright green', 'fetchfolio-next' ),
+		'bright-yellow'  => __( 'Bright yellow', 'fetchfolio-next' ),
+		'bright-blue'    => __( 'Bright blue', 'fetchfolio-next' ),
+		'bright-magenta' => __( 'Bright magenta', 'fetchfolio-next' ),
+		'bright-cyan'    => __( 'Bright cyan', 'fetchfolio-next' ),
+		'bright-white'   => __( 'Bright white', 'fetchfolio-next' ),
+	);
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="ffn_save_settings">
+		<?php wp_nonce_field( 'ffn_save_settings' ); ?>
+		<input type="hidden" name="ffn_tab" value="ansi">
+
+		<h2><?php esc_html_e( 'ANSI colors', 'fetchfolio-next' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'The 16 standard terminal colors used by ANSI color codes in ASCII Art. They are independent from the interface palette.', 'fetchfolio-next' ); ?></p>
+
+		<div class="ffn-color-grid">
+			<?php foreach ( $labels as $ffn_key => $ffn_label ) : ?>
+				<label class="ffn-color-field">
+					<span><?php echo esc_html( $ffn_label ); ?></span>
+					<input type="color" name="ansi[<?php echo esc_attr( $ffn_key ); ?>]" value="<?php echo esc_attr( $palette[ $ffn_key ] ); ?>">
+				</label>
+			<?php endforeach; ?>
+		</div>
+
+		<p>
+			<label>
+				<input type="checkbox" name="ansi_reset" value="1">
+				<?php esc_html_e( 'Reset to the default ANSI colors', 'fetchfolio-next' ); ?>
+			</label>
+		</p>
+
+		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+	</form>
+	<?php
+}
+
+/**
  * Render a placeholder notice for tabs whose module is not built yet.
  *
  * @param string $label Tab label.
@@ -496,6 +553,8 @@ function ffn_save_settings(): void {
 		ffn_save_ascii_settings( $input );
 	} elseif ( 'colors' === $tab ) {
 		ffn_save_colors_settings( $input );
+	} elseif ( 'ansi' === $tab ) {
+		ffn_save_ansi_settings( $input );
 	} else {
 		ffn_save_general_settings( $input );
 	}
@@ -682,4 +741,31 @@ function ffn_save_colors_settings( array $input ): void {
 			'light'  => $light,
 		)
 	);
+}
+
+/**
+ * Save the ANSI Colors tab: one hex value per standard color.
+ *
+ * Invalid values fall back to the current color so a typo never wipes a
+ * palette entry.
+ *
+ * @param array<string, mixed> $input Unslashed request data.
+ * @return void
+ */
+function ffn_save_ansi_settings( array $input ): void {
+	$defaults = ffn_option_defaults()['ansi'];
+	$current  = ffn_ansi_palette();
+	$posted   = is_array( $input['ansi'] ?? null ) ? $input['ansi'] : array();
+	$palette  = array();
+
+	foreach ( $defaults as $key => $default ) {
+		$color           = sanitize_hex_color( (string) ( $posted[ $key ] ?? '' ) );
+		$palette[ $key ] = $color ? $color : $current[ $key ];
+	}
+
+	if ( ! empty( $input['ansi_reset'] ) ) {
+		$palette = $defaults;
+	}
+
+	ffn_update_option( 'ansi', $palette );
 }
