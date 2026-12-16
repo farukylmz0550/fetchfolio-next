@@ -210,8 +210,8 @@ function ffn_html_to_markdown( string $html ): string {
 /**
  * Markdown for the theme-managed homepage.
  *
- * Mirrors the HTML homepage (identity, intro, profile fields, sections,
- * social links) since the front page has no post content of its own.
+ * Mirrors the HTML homepage (identity, intro, sections, social links)
+ * since the front page has no post content of its own.
  *
  * @return string
  */
@@ -233,18 +233,6 @@ function ffn_markdown_for_home(): string {
 	$lines[] = '';
 	if ( '' !== $intro ) {
 		$lines[] = $intro;
-		$lines[] = '';
-	}
-
-	$profile = ffn_profile_fields();
-	if ( array() !== $profile ) {
-		$lines[] = '## Profile';
-		$lines[] = '';
-		foreach ( $profile as $field ) {
-			$label   = ffn_plain_text( $field['label'] );
-			$value   = ffn_plain_text( $field['value'] );
-			$lines[] = '- ' . ( '' !== $label ? $label . ': ' : '' ) . $value;
-		}
 		$lines[] = '';
 	}
 

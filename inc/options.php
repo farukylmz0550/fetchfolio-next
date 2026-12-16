@@ -9,8 +9,6 @@
  * Option groups:
  * - ffn_identity  : terminal user/host.
  * - ffn_home      : homepage labels and text (about section).
- * - ffn_profile   : ordered profile fields (label/value/visibility).
- * - ffn_profile_layout: alignment of the profile block (left/center/right).
  * - ffn_ascii     : ASCII Art content (empty string = bundled default file).
  * - ffn_social    : social links (text label + URL + visibility).
  * - ffn_colors    : palette selection and custom palette values.
@@ -37,18 +35,8 @@ function ffn_option_defaults(): array {
 			'host' => 'folio',
 		),
 		'home' => array(
-			'about_label' => 'about:',
-			'about_text'  => 'Welcome to my terminal. Edit this text from Appearance -> FetchFolio Next.',
-		),
-		'profile' => array(
-			array( 'label' => 'distro', 'value' => 'Linux', 'visible' => true ),
-			array( 'label' => 'kernel', 'value' => '6.x', 'visible' => true ),
-			array( 'label' => 'shell', 'value' => 'bash', 'visible' => true ),
-			array( 'label' => 'wm', 'value' => 'terminal', 'visible' => true ),
-			array( 'label' => 'interests', 'value' => 'open source, web', 'visible' => true ),
-		),
-		'profile_layout' => array(
-			'align' => 'left',
+			'about_label' => '',
+			'about_text'  => '',
 		),
 		'ascii'  => '',
 		'social' => array(),

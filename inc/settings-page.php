@@ -21,7 +21,6 @@ function ffn_settings_tabs(): array {
 	return array(
 		'general'    => __( 'General', 'fetchfolio-next' ),
 		'homepage'   => __( 'Homepage', 'fetchfolio-next' ),
-		'profile'    => __( 'Profile', 'fetchfolio-next' ),
 		'ascii'      => __( 'ASCII Art', 'fetchfolio-next' ),
 		'social'     => __( 'Social Links', 'fetchfolio-next' ),
 		'colors'     => __( 'Colors', 'fetchfolio-next' ),
@@ -103,8 +102,6 @@ function ffn_render_settings_page(): void {
 			ffn_render_settings_general();
 		} elseif ( 'homepage' === $current ) {
 			ffn_render_settings_homepage();
-		} elseif ( 'profile' === $current ) {
-			ffn_render_settings_profile();
 		} elseif ( 'ascii' === $current ) {
 			ffn_render_settings_ascii();
 		} elseif ( 'colors' === $current ) {
@@ -132,7 +129,6 @@ function ffn_render_settings_page(): void {
  */
 function ffn_render_settings_general(): void {
 	$identity = ffn_get_option( 'identity' );
-	$home     = ffn_get_option( 'home' );
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_save_settings">
@@ -148,20 +144,6 @@ function ffn_render_settings_general(): void {
 			<tr>
 				<th scope="row"><label for="ffn_host"><?php esc_html_e( 'Terminal host', 'fetchfolio-next' ); ?></label></th>
 				<td><input class="regular-text" id="ffn_host" name="host" value="<?php echo esc_attr( $identity['host'] ?? 'folio' ); ?>"></td>
-			</tr>
-		</tbody></table>
-
-		<h2><?php esc_html_e( 'Homepage text', 'fetchfolio-next' ); ?></h2>
-		<table class="form-table" role="presentation"><tbody>
-			<tr>
-				<th scope="row"><label for="ffn_about_label"><?php esc_html_e( 'About label', 'fetchfolio-next' ); ?></label></th>
-				<td><input class="regular-text" id="ffn_about_label" name="about_label" value="<?php echo esc_attr( $home['about_label'] ?? 'about:' ); ?>"></td>
-			</tr>
-			<tr>
-				<th scope="row"><label for="ffn_about_text"><?php esc_html_e( 'About text', 'fetchfolio-next' ); ?></label></th>
-				<td>
-					<textarea class="large-text" rows="4" id="ffn_about_text" name="about_text"><?php echo esc_textarea( $home['about_text'] ?? '' ); ?></textarea>
-				</td>
 			</tr>
 		</tbody></table>
 
@@ -305,108 +287,6 @@ function ffn_render_settings_social(): void {
 		<p>
 			<button type="button" class="button" id="ffn-social-add"><?php esc_html_e( 'Add link', 'fetchfolio-next' ); ?></button>
 		</p>
-
-		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
-	</form>
-	<?php
-}
-
-/**
- * Render the Profile tab form.
- *
- * Ordered, repeatable rows: label, value, visibility. Rows with an empty
- * label and value are dropped on save. Rows can be reordered with the
- * move buttons (JavaScript); the alignment setting applies to the whole
- * profile block.
- *
- * @return void
- */
-function ffn_render_settings_profile(): void {
-	$fields = ffn_get_option( 'profile' );
-	if ( ! is_array( $fields ) ) {
-		$fields = array();
-	}
-	$align = ffn_profile_layout()['align'];
-	?>
-	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-		<input type="hidden" name="action" value="ffn_save_settings">
-		<?php wp_nonce_field( 'ffn_save_settings' ); ?>
-		<input type="hidden" name="ffn_tab" value="profile">
-
-		<h2><?php esc_html_e( 'Profile fields', 'fetchfolio-next' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'The key/value rows shown on the homepage under your terminal identity. Reorder them with the arrow buttons; uncheck Visible to hide a row without deleting it.', 'fetchfolio-next' ); ?></p>
-
-		<div class="ffn-social-rows" id="ffn-profile-rows">
-			<?php foreach ( $fields as $ffn_i => $field ) : ?>
-				<?php if ( ! is_array( $field ) ) : ?>
-					<?php continue; ?>
-				<?php endif; ?>
-				<div class="ffn-social-row">
-					<label>
-						<span class="ffn-row-label"><?php esc_html_e( 'Label', 'fetchfolio-next' ); ?></span>
-						<input type="text" name="profile_label[<?php echo (int) $ffn_i; ?>]"
-							value="<?php echo esc_attr( (string) ( $field['label'] ?? '' ) ); ?>" maxlength="32">
-					</label>
-					<label>
-						<span class="ffn-row-label"><?php esc_html_e( 'Value', 'fetchfolio-next' ); ?></span>
-						<input type="text" name="profile_value[<?php echo (int) $ffn_i; ?>]"
-							value="<?php echo esc_attr( (string) ( $field['value'] ?? '' ) ); ?>">
-					</label>
-					<label class="ffn-row-visible">
-						<input type="hidden" name="profile_visible[<?php echo (int) $ffn_i; ?>]" value="0">
-						<input type="checkbox" name="profile_visible[<?php echo (int) $ffn_i; ?>]" value="1" <?php checked( ! isset( $field['visible'] ) || $field['visible'] ); ?>>
-						<?php esc_html_e( 'Visible', 'fetchfolio-next' ); ?>
-					</label>
-					<span class="ffn-row-move">
-						<button type="button" class="button ffn-row-up" aria-label="<?php esc_attr_e( 'Move up', 'fetchfolio-next' ); ?>">&uarr;</button>
-						<button type="button" class="button ffn-row-down" aria-label="<?php esc_attr_e( 'Move down', 'fetchfolio-next' ); ?>">&darr;</button>
-					</span>
-					<button type="button" class="button ffn-social-remove"><?php esc_html_e( 'Remove', 'fetchfolio-next' ); ?></button>
-				</div>
-			<?php endforeach; ?>
-		</div>
-
-		<template id="ffn-profile-row-template">
-			<div class="ffn-social-row">
-				<label>
-					<span class="ffn-row-label"><?php esc_html_e( 'Label', 'fetchfolio-next' ); ?></span>
-					<input type="text" name="profile_label[INDEX]" maxlength="32">
-				</label>
-				<label>
-					<span class="ffn-row-label"><?php esc_html_e( 'Value', 'fetchfolio-next' ); ?></span>
-					<input type="text" name="profile_value[INDEX]">
-				</label>
-				<label class="ffn-row-visible">
-					<input type="hidden" name="profile_visible[INDEX]" value="0">
-					<input type="checkbox" name="profile_visible[INDEX]" value="1" checked>
-					<?php esc_html_e( 'Visible', 'fetchfolio-next' ); ?>
-				</label>
-				<span class="ffn-row-move">
-					<button type="button" class="button ffn-row-up" aria-label="<?php esc_attr_e( 'Move up', 'fetchfolio-next' ); ?>">&uarr;</button>
-					<button type="button" class="button ffn-row-down" aria-label="<?php esc_attr_e( 'Move down', 'fetchfolio-next' ); ?>">&darr;</button>
-				</span>
-				<button type="button" class="button ffn-social-remove"><?php esc_html_e( 'Remove', 'fetchfolio-next' ); ?></button>
-			</div>
-		</template>
-
-		<p>
-			<button type="button" class="button" id="ffn-profile-add"><?php esc_html_e( 'Add field', 'fetchfolio-next' ); ?></button>
-		</p>
-
-		<h2><?php esc_html_e( 'Layout', 'fetchfolio-next' ); ?></h2>
-		<table class="form-table" role="presentation"><tbody>
-			<tr>
-				<th scope="row"><label for="ffn_profile_align"><?php esc_html_e( 'Alignment', 'fetchfolio-next' ); ?></label></th>
-				<td>
-					<select id="ffn_profile_align" name="profile_align">
-						<option value="left" <?php selected( $align, 'left' ); ?>><?php esc_html_e( 'Left', 'fetchfolio-next' ); ?></option>
-						<option value="center" <?php selected( $align, 'center' ); ?>><?php esc_html_e( 'Center', 'fetchfolio-next' ); ?></option>
-						<option value="right" <?php selected( $align, 'right' ); ?>><?php esc_html_e( 'Right', 'fetchfolio-next' ); ?></option>
-					</select>
-					<p class="description"><?php esc_html_e( 'Applies to the whole profile block. Mobile screens always stay left-aligned.', 'fetchfolio-next' ); ?></p>
-				</td>
-			</tr>
-		</tbody></table>
 
 		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
 	</form>
@@ -657,7 +537,7 @@ function ffn_render_settings_typography(): void {
 function ffn_render_settings_io(): void {
 	?>
 	<h2><?php esc_html_e( 'Export', 'fetchfolio-next' ); ?></h2>
-	<p class="description"><?php esc_html_e( 'Download every theme setting as one JSON file: colors, ANSI colors, typography, profile, homepage texts, ASCII Art, social links and layout.', 'fetchfolio-next' ); ?></p>
+	<p class="description"><?php esc_html_e( 'Download every theme setting as one JSON file: colors, ANSI colors, typography, homepage texts, ASCII Art, social links and layout.', 'fetchfolio-next' ); ?></p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_export_settings">
 		<?php wp_nonce_field( 'ffn_export_settings' ); ?>
@@ -714,8 +594,6 @@ function ffn_save_settings(): void {
 		ffn_save_social_settings( $input );
 	} elseif ( 'homepage' === $tab ) {
 		ffn_save_homepage_settings( $input );
-	} elseif ( 'profile' === $tab ) {
-		ffn_save_profile_settings( $input );
 	} elseif ( 'ascii' === $tab ) {
 		ffn_save_ascii_settings( $input );
 	} elseif ( 'colors' === $tab ) {
@@ -747,21 +625,16 @@ function ffn_save_settings(): void {
 add_action( 'admin_post_ffn_save_settings', 'ffn_save_settings' );
 
 /**
- * Save the General tab: terminal identity and homepage text.
+ * Save the General tab: terminal identity.
  *
  * @param array<string, mixed> $input Unslashed request data.
  * @return void
  */
 function ffn_save_general_settings( array $input ): void {
-	$identity           = ffn_get_option( 'identity' );
-	$identity['user']   = sanitize_text_field( $input['user'] ?? 'fetch' );
-	$identity['host']   = sanitize_text_field( $input['host'] ?? 'folio' );
+	$identity         = ffn_get_option( 'identity' );
+	$identity['user'] = sanitize_text_field( $input['user'] ?? 'fetch' );
+	$identity['host'] = sanitize_text_field( $input['host'] ?? 'folio' );
 	ffn_update_option( 'identity', $identity );
-
-	$home                = ffn_get_option( 'home' );
-	$home['about_label'] = sanitize_text_field( $input['about_label'] ?? 'about:' );
-	$home['about_text']  = sanitize_textarea_field( $input['about_text'] ?? '' );
-	ffn_update_option( 'home', $home );
 }
 
 /**
@@ -869,71 +742,6 @@ function ffn_save_social_settings( array $input ): void {
 	}
 
 	ffn_update_option( 'social', ffn_normalize_social_links( $rows ) );
-}
-
-/**
- * Normalize ordered profile rows: label, value, visibility.
- *
- * Shared by the Profile form and the settings importer. Completely empty
- * rows are dropped; a row with only one of label/value filled is kept so
- * nothing typed is lost.
- *
- * @param array<mixed> $rows Rows with label, value and visible keys.
- * @return array<int, array{label: string, value: string, visible: bool}>
- */
-function ffn_normalize_profile_fields( array $rows ): array {
-	$fields = array();
-	foreach ( $rows as $row ) {
-		if ( ! is_array( $row ) ) {
-			continue;
-		}
-		$label = sanitize_text_field( (string) ( $row['label'] ?? '' ) );
-		$value = sanitize_text_field( (string) ( $row['value'] ?? '' ) );
-
-		// Skip rows the user left completely empty.
-		if ( '' === $label && '' === $value ) {
-			continue;
-		}
-
-		$fields[] = array(
-			'label'   => $label,
-			'value'   => $value,
-			'visible' => ! empty( $row['visible'] ),
-		);
-	}
-
-	return $fields;
-}
-
-/**
- * Save the Profile tab: ordered fields and block alignment.
- *
- * Rows arrive in display order (the move buttons reorder the DOM), so the
- * POST order is the stored order.
- *
- * @param array<string, mixed> $input Unslashed request data.
- * @return void
- */
-function ffn_save_profile_settings( array $input ): void {
-	$labels  = ( isset( $input['profile_label'] ) && is_array( $input['profile_label'] ) ) ? $input['profile_label'] : array();
-	$values  = ( isset( $input['profile_value'] ) && is_array( $input['profile_value'] ) ) ? $input['profile_value'] : array();
-	$visible = ( isset( $input['profile_visible'] ) && is_array( $input['profile_visible'] ) ) ? $input['profile_visible'] : array();
-
-	$rows = array();
-	foreach ( $labels as $index => $label ) {
-		$rows[] = array(
-			'label'   => $label,
-			'value'   => $values[ $index ] ?? '',
-			'visible' => $visible[ $index ] ?? false,
-		);
-	}
-
-	ffn_update_option( 'profile', ffn_normalize_profile_fields( $rows ) );
-
-	$layout          = ffn_get_option( 'profile_layout' );
-	$align           = sanitize_key( $input['profile_align'] ?? 'left' );
-	$layout['align'] = in_array( $align, array( 'left', 'center', 'right' ), true ) ? $align : 'left';
-	ffn_update_option( 'profile_layout', $layout );
 }
 
 /**

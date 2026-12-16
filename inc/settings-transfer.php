@@ -163,16 +163,6 @@ function ffn_import_group( string $group, $value ) {
 				'about_text'  => sanitize_textarea_field( (string) ( $value['about_text'] ?? '' ) ),
 			);
 
-		case 'profile':
-			return ffn_normalize_profile_fields( is_array( $value ) ? $value : array() );
-
-		case 'profile_layout':
-			$value = is_array( $value ) ? $value : array();
-			$align = sanitize_key( (string) ( $value['align'] ?? 'left' ) );
-			return array(
-				'align' => in_array( $align, array( 'left', 'center', 'right' ), true ) ? $align : 'left',
-			);
-
 		case 'ascii':
 			$text = is_scalar( $value ) ? (string) $value : '';
 			$text = wp_check_invalid_utf8( $text );

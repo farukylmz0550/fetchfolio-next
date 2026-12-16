@@ -1,6 +1,6 @@
 <?php
 /**
- * Homepage: neofetch-style profile screen.
+ * Homepage: neofetch-style terminal screen.
  *
  * All content comes from theme settings (Appearance -> FetchFolio Next).
  *
@@ -17,8 +17,6 @@ get_header();
 			<span class="user-host"><?php echo esc_html( ffn_get_option( 'identity' )['user'] ?? 'fetch' ); ?></span>@<span class="user-host"><?php echo esc_html( ffn_get_option( 'identity' )['host'] ?? 'folio' ); ?></span>
 		</h1>
 		<div class="separator" aria-hidden="true">-------------------------------------</div>
-
-		<?php ffn_render_profile_fields(); ?>
 
 		<nav class="section-nav" aria-label="<?php esc_attr_e( 'Sections', 'fetchfolio-next' ); ?>">
 			<?php

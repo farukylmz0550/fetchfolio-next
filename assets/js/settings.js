@@ -3,7 +3,7 @@
  *
  * Admin-only, progressive enhancement: without JavaScript the existing
  * rows still save; only adding, removing and reordering rows needs this
- * script. Used by the Social Links and Profile tabs.
+ * script. Used by the Social Links tab.
  *
  * @package fetchfolio-next
  */
@@ -81,11 +81,5 @@
 		addId: 'ffn-social-add',
 		templateId: 'ffn-social-row-template',
 		max: 6
-	} );
-
-	setupRepeatable( {
-		rowsId: 'ffn-profile-rows',
-		addId: 'ffn-profile-add',
-		templateId: 'ffn-profile-row-template'
 	} );
 }() );

@@ -53,39 +53,6 @@ function ffn_terminal_path(): string {
 }
 
 /**
- * Visible profile fields in stored order.
- *
- * @return array<int, array{label: string, value: string}>
- */
-function ffn_profile_fields(): array {
-	$fields = ffn_get_option( 'profile' );
-	if ( ! is_array( $fields ) ) {
-		return array();
-	}
-
-	$visible = array();
-	foreach ( $fields as $field ) {
-		if ( ! is_array( $field ) ) {
-			continue;
-		}
-		if ( array_key_exists( 'visible', $field ) && ! $field['visible'] ) {
-			continue;
-		}
-		$label = isset( $field['label'] ) ? (string) $field['label'] : '';
-		$value = isset( $field['value'] ) ? (string) $field['value'] : '';
-		if ( '' === $label && '' === $value ) {
-			continue;
-		}
-		$visible[] = array(
-			'label' => $label,
-			'value' => $value,
-		);
-	}
-
-	return $visible;
-}
-
-/**
  * Visible social links as clickable text labels, e.g. [gh], [yt].
  *
  * @return array<int, array{label: string, url: string}>
@@ -552,50 +519,6 @@ function ffn_render_social_links(): void {
 		);
 	}
 	echo '</nav>';
-}
-
-/**
- * Layout of the profile block: horizontal alignment of the whole section.
- *
- * The stored value is validated against the allowed list so a stale or
- * hand-edited option can never inject an arbitrary class name.
- *
- * @return array{align: string}
- */
-function ffn_profile_layout(): array {
-	$layout = ffn_get_option( 'profile_layout' );
-	$align  = is_array( $layout ) ? (string) ( $layout['align'] ?? 'left' ) : 'left';
-
-	return array(
-		'align' => in_array( $align, array( 'left', 'center', 'right' ), true ) ? $align : 'left',
-	);
-}
-
-/**
- * Render the profile fields as terminal key/value rows.
- *
- * @return void
- */
-function ffn_render_profile_fields(): void {
-	$fields = ffn_profile_fields();
-	if ( array() === $fields ) {
-		return;
-	}
-
-	$align = ffn_profile_layout()['align'];
-
-	printf(
-		'<dl class="profile-fields profile-align-%s">',
-		esc_attr( $align )
-	);
-	foreach ( $fields as $field ) {
-		printf(
-			'<div class="profile-row"><dt class="key">%s</dt><dd class="value">%s</dd></div>',
-			esc_html( '' !== $field['label'] ? $field['label'] . ':' : '' ),
-			esc_html( $field['value'] )
-		);
-	}
-	echo '</dl>';
 }
 
 /**
