@@ -40,22 +40,60 @@ Visual values mirror the original FetchFolio site.css.
 	}
 }
 
-/* ASCII Art: neofetch logo, shrinks to fit, never scrolls the page */
+/* ASCII Art: any user art, scaled to its column, never scrolls, never distorted */
+.ascii-wrap {
+	/* Grid dimensions are set inline by ffn_render_ascii_art(). */
+	--ff-ascii-cols: 1;
+	--ff-ascii-rows: 1;
+	/* The wrapper is the query container: width on small screens,
+	   width and height where the terminal body has a fixed size. */
+	container-type: inline-size;
+	min-width: 0;
+	max-width: 100%;
+}
+
+@media (min-width: 901px) {
+	/* Beside the info column the terminal body has a fixed height, so the
+	   art can be scaled against both axes and never needs scrolling. */
+	.ascii-wrap {
+		container-type: size;
+		align-self: stretch;
+	}
+}
+
 .ascii-art {
 	color: var(--ff-accent);
 	font-family: var(--ff-font-mono);
-	/* The default art is 106 chars wide; at 6.5px it fits the art column
-	   beside the info column inside the 800px window. */
-	font-size: 6.5px;
+	font-size: min(
+		6.5px,
+		/* Monospace advance width is ~0.6em; 0.62 keeps a safety margin. */
+		calc(100cqw / var(--ff-ascii-cols) / 0.62),
+		/* line-height is 1, so the art is exactly rows * font-size tall. */
+		calc(100cqh / var(--ff-ascii-rows))
+	);
 	line-height: 1;
 	white-space: pre;
 	user-select: none;
 	font-weight: bold;
 	letter-spacing: 0;
-	flex-shrink: 0;
 	max-width: 100%;
-	overflow-x: auto;
-	min-width: 0;
+}
+
+/* ANSI text attributes inside ASCII Art */
+.ansi-bold {
+	font-weight: bold;
+}
+
+.ansi-dim {
+	opacity: 0.7;
+}
+
+.ansi-italic {
+	font-style: italic;
+}
+
+.ansi-underline {
+	text-decoration: underline;
 }
 
 /* Homepage info column */
@@ -647,10 +685,6 @@ button:hover,
 }
 
 @media (max-width: 620px) {
-	.ascii-art {
-		font-size: min(6.5px, 1.4vw);
-	}
-
 	.fetch-info {
 		font-size: 12px;
 		min-width: 0;

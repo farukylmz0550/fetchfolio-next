@@ -185,5 +185,6 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
 - Social links are text labels, not platform logos, and are fully user-editable.
 - The theme provides a license page (MIT, not user-editable, not linked from the homepage) and a user-editable privacy policy page, both reachable via their own URLs.
 - `robots.txt` is a crawling directive, not access control. `ai.txt` is a policy declaration, not technical enforcement. `llms.txt` is not yet a universal standard.
+- ANSI escapes in ASCII Art are converted to HTML spans on the server (`ffn_ansi_to_html()`), colored from the independent 16-color `ffn_ansi` palette. The art grid is measured after stripping escapes and scaled only with CSS container query units: no JavaScript, no scrollbars, no character distortion.
 - Automatic image alt-text generation must never be presented as actual image understanding.
 - Theme settings must remain portable: exports include profile information, ASCII Art, and social links.

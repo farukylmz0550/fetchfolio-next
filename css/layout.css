@@ -149,12 +149,11 @@ body.page .terminal-window {
 
 /* Homepage: ASCII Art left, info column right */
 body.home .terminal-body {
-	display: flex;
-	/* long info rows drop below the art instead of being clipped */
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(280px, auto);
 	gap: 30px;
 	padding: 20px;
-	align-items: flex-start;
+	align-items: start;
 }
 
 /* Responsive */
@@ -178,7 +177,7 @@ body.home .terminal-body {
 	}
 
 	body.home .terminal-body {
-		flex-direction: column;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 16px;
 		padding: 16px;
 	}

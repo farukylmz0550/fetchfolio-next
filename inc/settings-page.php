@@ -98,6 +98,8 @@ function ffn_render_settings_page(): void {
 			ffn_render_settings_general();
 		} elseif ( 'profile' === $current ) {
 			ffn_render_settings_profile();
+		} elseif ( 'ascii' === $current ) {
+			ffn_render_settings_ascii();
 		} elseif ( 'social' === $current ) {
 			ffn_render_settings_social();
 		} else {
@@ -330,6 +332,51 @@ function ffn_render_settings_profile(): void {
 }
 
 /**
+ * Render the ASCII Art tab form.
+ *
+ * The textarea stores the art verbatim: newlines and ANSI escapes are
+ * preserved. Empty means the bundled default art is used.
+ *
+ * @return void
+ */
+function ffn_render_settings_ascii(): void {
+	$ascii = (string) ffn_get_option( 'ascii' );
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="ffn_save_settings">
+		<?php wp_nonce_field( 'ffn_save_settings' ); ?>
+		<input type="hidden" name="ffn_tab" value="ascii">
+
+		<h2><?php esc_html_e( 'ASCII Art', 'fetchfolio-next' ); ?></h2>
+		<p class="description">
+			<?php
+			printf(
+				/* translators: %s: example ANSI escape sequence */
+				esc_html__( 'Any ASCII Art works: the homepage scales it to fit without scrolling or distortion. ANSI color codes such as %s are rendered with the ANSI Colors palette. Leave the field empty to use the bundled default art.', 'fetchfolio-next' ),
+				'<code>\x1b[31m</code>'
+			);
+			?>
+		</p>
+
+		<textarea id="ffn_ascii" name="ascii" rows="18" class="large-text code" spellcheck="false" wrap="off"><?php echo esc_textarea( $ascii ); ?></textarea>
+
+		<p>
+			<label>
+				<input type="checkbox" name="ascii_reset" value="1">
+				<?php esc_html_e( 'Reset to the bundled default art', 'fetchfolio-next' ); ?>
+			</label>
+		</p>
+
+		<p class="description">
+			<a href="<?php echo esc_url( home_url( '/home' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Preview on the homepage', 'fetchfolio-next' ); ?></a>
+		</p>
+
+		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+	</form>
+	<?php
+}
+
+/**
  * Render a placeholder notice for tabs whose module is not built yet.
  *
  * @param string $label Tab label.
@@ -366,6 +413,8 @@ function ffn_save_settings(): void {
 		ffn_save_social_settings( $input );
 	} elseif ( 'profile' === $tab ) {
 		ffn_save_profile_settings( $input );
+	} elseif ( 'ascii' === $tab ) {
+		ffn_save_ascii_settings( $input );
 	} else {
 		ffn_save_general_settings( $input );
 	}
@@ -483,4 +532,26 @@ function ffn_save_profile_settings( array $input ): void {
 	$align           = sanitize_key( $input['profile_align'] ?? 'left' );
 	$layout['align'] = in_array( $align, array( 'left', 'center', 'right' ), true ) ? $align : 'left';
 	ffn_update_option( 'profile_layout', $layout );
+}
+
+/**
+ * Save the ASCII Art tab.
+ *
+ * Art is stored verbatim: only line endings are normalized and NUL bytes
+ * removed. It is escaped on output and never evaluated, so angle brackets,
+ * backslashes and other characters common in ASCII art survive untouched.
+ *
+ * @param array<string, mixed> $input Unslashed request data.
+ * @return void
+ */
+function ffn_save_ascii_settings( array $input ): void {
+	$ascii = (string) ( $input['ascii'] ?? '' );
+	$ascii = wp_check_invalid_utf8( $ascii );
+	$ascii = str_replace( array( "\r\n", "\r", "\0" ), array( "\n", "\n", '' ), $ascii );
+
+	if ( ! empty( $input['ascii_reset'] ) ) {
+		$ascii = '';
+	}
+
+	ffn_update_option( 'ascii', $ascii );
 }
