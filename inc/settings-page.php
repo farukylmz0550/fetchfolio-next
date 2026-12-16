@@ -100,6 +100,8 @@ function ffn_render_settings_page(): void {
 			ffn_render_settings_profile();
 		} elseif ( 'ascii' === $current ) {
 			ffn_render_settings_ascii();
+		} elseif ( 'colors' === $current ) {
+			ffn_render_settings_colors();
 		} elseif ( 'social' === $current ) {
 			ffn_render_settings_social();
 		} else {
@@ -377,6 +379,83 @@ function ffn_render_settings_ascii(): void {
 }
 
 /**
+ * Render the color inputs for one appearance.
+ *
+ * @param string                $mode    `dark` or `light`.
+ * @param array<string, string> $palette Effective palette.
+ * @return void
+ */
+function ffn_render_color_fields( string $mode, array $palette ): void {
+	echo '<div class="ffn-color-grid">';
+	foreach ( ffn_color_keys() as $key => $label ) {
+		printf(
+			'<label class="ffn-color-field"><span>%1$s</span><input type="color" name="colors_%2$s[%3$s]" value="%4$s"></label>',
+			esc_html( $label ),
+			esc_attr( $mode ),
+			esc_attr( $key ),
+			esc_attr( $palette[ $key ] ?? '#000000' )
+		);
+	}
+	echo '</div>';
+}
+
+/**
+ * Render the Colors tab form.
+ *
+ * @return void
+ */
+function ffn_render_settings_colors(): void {
+	$colors  = ffn_get_option( 'colors' );
+	$presets = ffn_color_presets();
+	$preset  = is_array( $colors ) ? sanitize_key( (string) ( $colors['preset'] ?? 'terminal' ) ) : 'terminal';
+	if ( 'custom' !== $preset && ! isset( $presets[ $preset ] ) ) {
+		$preset = 'terminal';
+	}
+	$mode = is_array( $colors ) && 'light' === ( $colors['mode'] ?? 'dark' ) ? 'light' : 'dark';
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="ffn_save_settings">
+		<?php wp_nonce_field( 'ffn_save_settings' ); ?>
+		<input type="hidden" name="ffn_tab" value="colors">
+
+		<h2><?php esc_html_e( 'Color palette', 'fetchfolio-next' ); ?></h2>
+		<table class="form-table" role="presentation"><tbody>
+			<tr>
+				<th scope="row"><label for="ffn_color_preset"><?php esc_html_e( 'Preset', 'fetchfolio-next' ); ?></label></th>
+				<td>
+					<select id="ffn_color_preset" name="color_preset">
+						<?php foreach ( $presets as $slug => $preset_data ) : ?>
+							<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $preset, $slug ); ?>><?php echo esc_html( $preset_data['label'] ); ?></option>
+						<?php endforeach; ?>
+						<option value="custom" <?php selected( $preset, 'custom' ); ?>><?php esc_html_e( 'Custom', 'fetchfolio-next' ); ?></option>
+					</select>
+					<p class="description"><?php esc_html_e( 'Choosing a preset and saving loads its colors. Editing any color below switches the palette to Custom.', 'fetchfolio-next' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Default appearance', 'fetchfolio-next' ); ?></th>
+				<td>
+					<fieldset>
+						<label><input type="radio" name="color_mode" value="dark" <?php checked( $mode, 'dark' ); ?>> <?php esc_html_e( 'Dark', 'fetchfolio-next' ); ?></label>
+						<label><input type="radio" name="color_mode" value="light" <?php checked( $mode, 'light' ); ?>> <?php esc_html_e( 'Light', 'fetchfolio-next' ); ?></label>
+					</fieldset>
+					<p class="description"><?php esc_html_e( 'Visitors can still switch appearances with the title-bar toggle.', 'fetchfolio-next' ); ?></p>
+				</td>
+			</tr>
+		</tbody></table>
+
+		<h2><?php esc_html_e( 'Dark appearance', 'fetchfolio-next' ); ?></h2>
+		<?php ffn_render_color_fields( 'dark', ffn_color_palette( 'dark' ) ); ?>
+
+		<h2><?php esc_html_e( 'Light appearance', 'fetchfolio-next' ); ?></h2>
+		<?php ffn_render_color_fields( 'light', ffn_color_palette( 'light' ) ); ?>
+
+		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+	</form>
+	<?php
+}
+
+/**
  * Render a placeholder notice for tabs whose module is not built yet.
  *
  * @param string $label Tab label.
@@ -415,6 +494,8 @@ function ffn_save_settings(): void {
 		ffn_save_profile_settings( $input );
 	} elseif ( 'ascii' === $tab ) {
 		ffn_save_ascii_settings( $input );
+	} elseif ( 'colors' === $tab ) {
+		ffn_save_colors_settings( $input );
 	} else {
 		ffn_save_general_settings( $input );
 	}
@@ -554,4 +635,51 @@ function ffn_save_ascii_settings( array $input ): void {
 	}
 
 	ffn_update_option( 'ascii', $ascii );
+}
+
+/**
+ * Save the Colors tab: preset, default appearance and both palettes.
+ *
+ * Picking a different preset adopts its colors and ignores the posted
+ * fields (they still show the previous palette). With the same preset,
+ * any edited color switches the stored palette to `custom`.
+ *
+ * @param array<string, mixed> $input Unslashed request data.
+ * @return void
+ */
+function ffn_save_colors_settings( array $input ): void {
+	$colors  = ffn_get_option( 'colors' );
+	$current = is_array( $colors ) ? sanitize_key( (string) ( $colors['preset'] ?? 'terminal' ) ) : 'terminal';
+	$posted  = sanitize_key( (string) ( $input['color_preset'] ?? 'custom' ) );
+	$presets = ffn_color_presets();
+	if ( 'custom' !== $posted && ! isset( $presets[ $posted ] ) ) {
+		$posted = 'custom';
+	}
+
+	$mode = 'light' === ( $input['color_mode'] ?? 'dark' ) ? 'light' : 'dark';
+
+	$dark  = ffn_sanitize_palette( $input['colors_dark'] ?? array(), 'dark' );
+	$light = ffn_sanitize_palette( $input['colors_light'] ?? array(), 'light' );
+
+	if ( $posted !== $current && isset( $presets[ $posted ] ) ) {
+		// The user switched preset: adopt it as-is.
+		$dark   = $presets[ $posted ]['dark'];
+		$light  = $presets[ $posted ]['light'];
+		$preset = $posted;
+	} elseif ( 'custom' !== $posted && isset( $presets[ $posted ] ) && ( $dark !== $presets[ $posted ]['dark'] || $light !== $presets[ $posted ]['light'] ) ) {
+		// Preset kept but a color was edited.
+		$preset = 'custom';
+	} else {
+		$preset = $posted;
+	}
+
+	ffn_update_option(
+		'colors',
+		array(
+			'preset' => $preset,
+			'mode'   => $mode,
+			'dark'   => $dark,
+			'light'  => $light,
+		)
+	);
 }

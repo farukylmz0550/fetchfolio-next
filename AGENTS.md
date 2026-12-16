@@ -61,6 +61,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `setup.php` — theme supports, menus, content width
 - `assets.php` — style/script enqueuing in dependency order
 - `template-tags.php` — presentation helpers (terminal path, profile fields, social labels, ASCII render, homepage nav items, plain-text helpers)
+- `colors.php` — color presets, effective palette resolution, and the CSS custom properties printed in `wp_head`
 - `rewrite.php` — all theme rewrite rules (`/blog/<slug>`, `.md`, `llms.txt`, `ai.txt`, `/sitemap.xml`, `/licenses`), blog permalinks, `/home` canonical and root redirect, search-to-404 blocking
 - `comments.php` — comment feature disabled site-wide (comments, pings, comment feeds, comment REST routes)
 - `markdown.php` — `.md` companion URLs: HTML-to-Markdown converter and Markdown responses for pages, posts, blog index, homepage, license page
@@ -69,7 +70,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `seo.php` — meta description, JSON-LD (WebSite/BlogPosting/WebPage), upload-time image alt defaults
 - `license-page.php` — `/licenses` query handling and section content (MIT + attributions)
 - `starter-content.php` — first-activation pages (about, projects, blog, privacy), reading settings
-- `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler (General, Profile, Social Links functional)
+- `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler (General, Profile, ASCII Art, Colors, Social Links functional)
 
 **`css/` — styling only, split by concern:**
 

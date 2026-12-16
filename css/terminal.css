@@ -345,13 +345,13 @@ Visual values mirror the original FetchFolio site.css.
 
 #content a,
 .ff-content a {
-	color: var(--ff-accent);
+	color: var(--ff-link);
 	text-decoration: underline;
 }
 
 #content a:hover,
 .ff-content a:hover {
-	color: #facc15;
+	color: var(--ff-warm);
 }
 
 #content strong,

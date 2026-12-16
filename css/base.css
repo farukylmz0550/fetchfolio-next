@@ -22,6 +22,7 @@ from theme settings in later phases.
 	--ff-field: #0f172a;
 	--ff-warm: #facc15;
 	--ff-error: #ef4444;
+	--ff-link: #38bdf8;
 
 	--ff-font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", "Courier New", monospace;
 	--ff-font-body: var(--ff-font-mono);
@@ -41,6 +42,7 @@ from theme settings in later phases.
 	--ff-field: #ffffff;
 	--ff-accent: #075e7d;
 	--ff-warm: #8a5700;
+	--ff-link: #075e7d;
 	--ff-shadow: 0 24px 68px rgba(35, 50, 65, 0.16), 0 4px 14px rgba(35, 50, 65, 0.08);
 }
 

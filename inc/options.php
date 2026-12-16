@@ -53,9 +53,10 @@ function ffn_option_defaults(): array {
 		'ascii'  => '',
 		'social' => array(),
 		'colors' => array(
-			'preset'  => 'terminal-dark',
-			'mode'    => 'dark',
-			'custom'  => array(),
+			'preset' => 'terminal',
+			'mode'   => 'dark',
+			'dark'   => array(),
+			'light'  => array(),
 		),
 		'ansi' => array(
 			'black'   => '#0c0c0d',
