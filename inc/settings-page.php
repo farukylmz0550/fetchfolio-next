@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function ffn_settings_tabs(): array {
 	return array(
 		'general'    => __( 'General', 'fetchfolio-next' ),
+		'homepage'   => __( 'Homepage', 'fetchfolio-next' ),
 		'profile'    => __( 'Profile', 'fetchfolio-next' ),
 		'ascii'      => __( 'ASCII Art', 'fetchfolio-next' ),
 		'social'     => __( 'Social Links', 'fetchfolio-next' ),
@@ -96,6 +97,8 @@ function ffn_render_settings_page(): void {
 		<?php
 		if ( 'general' === $current ) {
 			ffn_render_settings_general();
+		} elseif ( 'homepage' === $current ) {
+			ffn_render_settings_homepage();
 		} elseif ( 'profile' === $current ) {
 			ffn_render_settings_profile();
 		} elseif ( 'ascii' === $current ) {
@@ -153,6 +156,73 @@ function ffn_render_settings_general(): void {
 				<td>
 					<textarea class="large-text" rows="4" id="ffn_about_text" name="about_text"><?php echo esc_textarea( $home['about_text'] ?? '' ); ?></textarea>
 				</td>
+			</tr>
+		</tbody></table>
+
+		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+	</form>
+	<?php
+}
+
+/**
+ * Render the Homepage tab form: section rows and the blog row.
+ *
+ * @return void
+ */
+function ffn_render_settings_homepage(): void {
+	$strings = ffn_get_option( 'strings' );
+	$strings = is_array( $strings ) ? $strings : array();
+	$nav     = is_array( $strings['nav'] ?? null ) ? $strings['nav'] : array();
+	$items   = ffn_home_nav_items();
+	$blog_id = (int) get_option( 'page_for_posts' );
+	?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="ffn_save_settings">
+		<?php wp_nonce_field( 'ffn_save_settings' ); ?>
+		<input type="hidden" name="ffn_tab" value="homepage">
+
+		<h2><?php esc_html_e( 'Section rows', 'fetchfolio-next' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Every row of the homepage list: the label before the colon and the text after it. Leave a field empty to use the automatic text shown as a placeholder.', 'fetchfolio-next' ); ?></p>
+
+		<table class="form-table ffn-nav-table" role="presentation"><tbody>
+			<?php foreach ( $items as $ffn_item ) : ?>
+				<?php if ( $blog_id && (int) $ffn_item['page']->ID === $blog_id ) : ?>
+					<?php continue; ?>
+				<?php endif; ?>
+				<?php
+				$ffn_key      = 'page-' . (int) $ffn_item['page']->ID;
+				$ffn_override = is_array( $nav[ $ffn_key ] ?? null ) ? $nav[ $ffn_key ] : array();
+				$ffn_auto     = wp_trim_words( wp_strip_all_tags( $ffn_item['page']->post_content ), 7, '…' );
+				?>
+				<tr>
+					<th scope="row"><?php echo esc_html( get_the_title( $ffn_item['page'] ) ); ?></th>
+					<td>
+						<label class="ffn-nav-field">
+							<span><?php esc_html_e( 'Label', 'fetchfolio-next' ); ?></span>
+							<input type="text" name="nav_label[<?php echo esc_attr( $ffn_key ); ?>]"
+								value="<?php echo esc_attr( (string) ( $ffn_override['label'] ?? '' ) ); ?>"
+								placeholder="<?php echo esc_attr( get_the_title( $ffn_item['page'] ) ); ?>">
+						</label>
+						<label class="ffn-nav-field">
+							<span><?php esc_html_e( 'Text', 'fetchfolio-next' ); ?></span>
+							<input type="text" class="regular-text" name="nav_value[<?php echo esc_attr( $ffn_key ); ?>]"
+								value="<?php echo esc_attr( (string) ( $ffn_override['value'] ?? '' ) ); ?>"
+								placeholder="<?php echo esc_attr( $ffn_auto ); ?>">
+						</label>
+					</td>
+				</tr>
+			<?php endforeach; ?>
+		</tbody></table>
+
+		<h2><?php esc_html_e( 'Blog row', 'fetchfolio-next' ); ?></h2>
+		<table class="form-table" role="presentation"><tbody>
+			<tr>
+				<th scope="row"><label for="ffn_blog_label"><?php esc_html_e( 'Label', 'fetchfolio-next' ); ?></label></th>
+				<td><input class="regular-text" type="text" id="ffn_blog_label" name="blog_label" value="<?php echo esc_attr( (string) ( $strings['blog_label'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Blog', 'fetchfolio-next' ); ?>"></td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="ffn_blog_description"><?php esc_html_e( 'Description', 'fetchfolio-next' ); ?></label></th>
+				<td><input class="regular-text" type="text" id="ffn_blog_description" name="blog_description" value="<?php echo esc_attr( (string) ( $strings['blog_description'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Notes, guides & updates', 'fetchfolio-next' ); ?>"></td>
 			</tr>
 		</tbody></table>
 
@@ -608,6 +678,8 @@ function ffn_save_settings(): void {
 
 	if ( 'social' === $tab ) {
 		ffn_save_social_settings( $input );
+	} elseif ( 'homepage' === $tab ) {
+		ffn_save_homepage_settings( $input );
 	} elseif ( 'profile' === $tab ) {
 		ffn_save_profile_settings( $input );
 	} elseif ( 'ascii' === $tab ) {
@@ -652,6 +724,46 @@ function ffn_save_general_settings( array $input ): void {
 	$home['about_label'] = sanitize_text_field( $input['about_label'] ?? 'about:' );
 	$home['about_text']  = sanitize_textarea_field( $input['about_text'] ?? '' );
 	ffn_update_option( 'home', $home );
+}
+
+/**
+ * Save the Homepage tab: per-page row overrides and the blog row texts.
+ *
+ * Empty fields mean "use the automatic text", so they are not stored.
+ * Only keys shaped like `page-<id>` are accepted.
+ *
+ * @param array<string, mixed> $input Unslashed request data.
+ * @return void
+ */
+function ffn_save_homepage_settings( array $input ): void {
+	$strings = ffn_get_option( 'strings' );
+	$strings = is_array( $strings ) ? $strings : array();
+
+	$labels = is_array( $input['nav_label'] ?? null ) ? $input['nav_label'] : array();
+	$values = is_array( $input['nav_value'] ?? null ) ? $input['nav_value'] : array();
+
+	$nav = array();
+	foreach ( $labels as $key => $raw_label ) {
+		$key = sanitize_key( (string) $key );
+		if ( ! preg_match( '/^page-\d+$/', $key ) ) {
+			continue;
+		}
+		$label = sanitize_text_field( (string) $raw_label );
+		$value = sanitize_text_field( (string) ( $values[ $key ] ?? '' ) );
+		if ( '' === $label && '' === $value ) {
+			continue;
+		}
+		$nav[ $key ] = array(
+			'label' => $label,
+			'value' => $value,
+		);
+	}
+	$strings['nav'] = $nav;
+
+	$strings['blog_label']       = sanitize_text_field( (string) ( $input['blog_label'] ?? '' ) );
+	$strings['blog_description'] = sanitize_text_field( (string) ( $input['blog_description'] ?? '' ) );
+
+	ffn_update_option( 'strings', $strings );
 }
 
 /**

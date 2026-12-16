@@ -132,6 +132,10 @@ function ffn_social_links(): array {
 function ffn_home_nav_items(): array {
 	$items = array();
 
+	$strings = ffn_get_option( 'strings' );
+	$strings = is_array( $strings ) ? $strings : array();
+	$nav     = is_array( $strings['nav'] ?? null ) ? $strings['nav'] : array();
+
 	$pages = get_pages(
 		array(
 			'sort_column' => 'menu_order,post_title',
@@ -145,9 +149,12 @@ function ffn_home_nav_items(): array {
 		if ( 'privacy-policy' === $page->post_name ) {
 			continue;
 		}
-		$items[] = array(
-			'title'   => get_the_title( $page ),
-			'excerpt' => wp_trim_words( wp_strip_all_tags( $page->post_content ), 7, '…' ),
+		$override = is_array( $nav[ 'page-' . $page->ID ] ?? null ) ? $nav[ 'page-' . $page->ID ] : array();
+		$label    = (string) ( $override['label'] ?? '' );
+		$value    = (string) ( $override['value'] ?? '' );
+		$items[]  = array(
+			'title'   => '' !== $label ? $label : get_the_title( $page ),
+			'excerpt' => '' !== $value ? $value : wp_trim_words( wp_strip_all_tags( $page->post_content ), 7, '…' ),
 			'page'    => $page,
 		);
 	}
@@ -156,10 +163,11 @@ function ffn_home_nav_items(): array {
 	if ( $posts_page_id ) {
 		$posts_page = get_post( $posts_page_id );
 		if ( $posts_page ) {
-			$strings = ffn_get_option( 'strings' );
-			$items[] = array(
-				'title'   => (string) ( $strings['blog_label'] ?? __( 'Blog', 'fetchfolio-next' ) ),
-				'excerpt' => (string) ( $strings['blog_description'] ?? __( 'Notes, guides & updates', 'fetchfolio-next' ) ),
+			$blog_label = (string) ( $strings['blog_label'] ?? '' );
+			$blog_desc  = (string) ( $strings['blog_description'] ?? '' );
+			$items[]    = array(
+				'title'   => '' !== $blog_label ? $blog_label : __( 'Blog', 'fetchfolio-next' ),
+				'excerpt' => '' !== $blog_desc ? $blog_desc : __( 'Notes, guides & updates', 'fetchfolio-next' ),
 				'page'    => $posts_page,
 			);
 		}
@@ -588,4 +596,28 @@ function ffn_render_profile_fields(): void {
 		);
 	}
 	echo '</dl>';
+}
+
+/**
+ * Render the about label and text line from the homepage settings.
+ *
+ * @return void
+ */
+function ffn_render_about(): void {
+	$home  = ffn_get_option( 'home' );
+	$label = trim( (string) ( $home['about_label'] ?? '' ) );
+	$text  = trim( (string) ( $home['about_text'] ?? '' ) );
+
+	if ( '' === $label && '' === $text ) {
+		return;
+	}
+
+	echo '<div class="about-section">';
+	if ( '' !== $label ) {
+		printf( '<span class="about-label">%s</span> ', esc_html( $label ) );
+	}
+	if ( '' !== $text ) {
+		printf( '<span class="about-text">%s</span>', esc_html( $text ) );
+	}
+	echo '</div>';
 }

@@ -86,6 +86,7 @@ function ffn_option_defaults(): array {
 		'strings'  => array(
 			'blog_label'       => 'Blog',
 			'blog_description' => 'Notes, guides & updates',
+			'nav'              => array(),
 		),
 	);
 }

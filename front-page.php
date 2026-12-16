@@ -33,6 +33,8 @@ get_header();
 			?>
 		</nav>
 
+		<?php ffn_render_about(); ?>
+
 		<?php ffn_render_social_links(); ?>
 	</div>
 </main>
