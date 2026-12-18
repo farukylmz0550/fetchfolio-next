@@ -8,7 +8,7 @@ FetchFolio Next is a standalone WordPress theme inspired by terminal-based syste
 
 - Repository: `fetchfolio-next`
 - License: GPL-3.0
-- Target version: 1.1.0
+- Target version: 1.2.0
 - Independent project: no companion plugin, no dependency on the original repository
 
 ## 2. Architectural Decisions
