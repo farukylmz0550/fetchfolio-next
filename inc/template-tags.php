@@ -491,7 +491,11 @@ function ffn_ansi_to_html( string $text ): string {
 					default:
 						$key = $sgr_map[ $code ] ?? '';
 						if ( '' !== $key && isset( $palette[ $key ] ) ) {
-							if ( $code >= 40 ) {
+							// 40-47 and 100-107 are background codes; 30-37
+							// and 90-97 are foreground, even though 90+ is
+							// numerically above 40.
+							$is_background = ( $code >= 40 && $code <= 47 ) || ( $code >= 100 && $code <= 107 );
+							if ( $is_background ) {
 								$bg = $palette[ $key ];
 							} else {
 								$fg = $palette[ $key ];
@@ -546,7 +550,9 @@ function ffn_ascii_grid( string $art ): array {
  * @return void
  */
 function ffn_render_ascii_art(): void {
-	$art  = ffn_ascii_art();
+	// Color markers become ANSI escapes first, so the grid measurement
+	// and the renderer both see the same art.
+	$art  = ffn_ascii_prepare( ffn_ascii_art() );
 	$grid = ffn_ascii_grid( $art );
 
 	printf(

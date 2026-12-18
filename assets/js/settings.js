@@ -173,5 +173,37 @@
 		} );
 	}
 
+	/**
+	 * Wrap the selected ASCII Art text in a color marker.
+	 */
+	function setupAsciiColors() {
+		var toolbar = document.getElementById( 'ffn-ascii-colors' );
+		var textarea = document.getElementById( 'ffn_ascii' );
+		if ( ! toolbar || ! textarea ) {
+			return;
+		}
+
+		toolbar.addEventListener( 'click', function ( event ) {
+			var button = event.target.closest( 'button[data-color]' );
+			if ( ! button ) return;
+
+			var color = button.dataset.color;
+			var start = textarea.selectionStart;
+			var end = textarea.selectionEnd;
+			var selected = textarea.value.slice( start, end );
+			var insert = color ? '{' + color + '}' + selected + '{/}' : '{/}';
+
+			textarea.setRangeText( insert, start, end, 'end' );
+			if ( color && ! selected ) {
+				// Put the caret between the opening and closing marker.
+				var caret = start + color.length + 2;
+				textarea.selectionStart = caret;
+				textarea.selectionEnd = caret;
+			}
+			textarea.focus();
+		} );
+	}
+
+	setupAsciiColors();
 	setupPreview();
 }() );

@@ -217,6 +217,45 @@ Only loaded on Appearance -> FetchFolio Next.
 	color: var(--ff-pv-error, #ef4444);
 }
 
+/* ASCII tab: color marker toolbar */
+.ffn-ascii-colors {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 10px 0;
+}
+
+.ffn-ascii-colors-label {
+	margin-right: 4px;
+	font-weight: 600;
+}
+
+.ffn-ascii-color {
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.3);
+	border-radius: 4px;
+	background: var(--ff-swatch, #333333);
+	cursor: pointer;
+}
+
+.ffn-ascii-color:hover,
+.ffn-ascii-color:focus-visible {
+	outline: 2px solid #ffffff;
+	outline-offset: 1px;
+}
+
+.ffn-ascii-color-reset {
+	width: auto;
+	padding: 0 8px;
+	background: transparent;
+	color: inherit;
+	font-family: monospace;
+	font-size: 12px;
+}
+
 /* Homepage tab: one label/text pair per section row */
 .ffn-nav-field {
 	display: flex;

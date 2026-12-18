@@ -61,6 +61,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `setup.php` — theme supports, menus, content width
 - `assets.php` — style/script enqueuing in dependency order
 - `template-tags.php` — presentation helpers (terminal path, social labels, ASCII render, homepage nav items, blog list layout, plain-text helpers)
+- `ascii-colors.php` — `{color}` markers in ASCII Art converted to ANSI escapes (unknown markers stay literal)
 - `colors.php` — color presets, effective palette resolution, and the CSS custom properties printed in `wp_head`
 - `typography.php` — local font stacks, validated typography settings, and their CSS custom properties
 - `rewrite.php` — all theme rewrite rules (`/blog/<slug>`, `.md`, `llms.txt`, `ai.txt`, `/sitemap.xml`, `/licenses`, `security.txt`), blog permalinks, `/home` canonical and root redirect, search-to-404 blocking
@@ -211,6 +212,6 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
 - Social links are text labels, not platform logos, and are fully user-editable.
 - The theme provides a license page (GPL-3.0, not user-editable, not linked from the homepage) and a user-editable privacy policy page, both reachable via their own URLs.
 - `robots.txt` is a crawling directive, not access control. `ai.txt` is a policy declaration, not technical enforcement. `llms.txt` is not yet a universal standard.
-- ANSI escapes in ASCII Art are converted to HTML spans on the server (`ffn_ansi_to_html()`), colored from the independent 16-color `ffn_ansi` palette. The art grid is measured after stripping escapes and scaled only with CSS container query units: no JavaScript, no scrollbars, no character distortion.
+- ANSI escapes in ASCII Art are converted to HTML spans on the server (`ffn_ansi_to_html()`), colored from the independent 16-color `ffn_ansi` palette. `{red}...{/}` markers are shorthand for the same SGR sequences and are converted before rendering (`inc/ascii-colors.php`); unknown markers stay literal. The art grid is measured after stripping escapes and scaled only with CSS container query units: no JavaScript, no scrollbars, no character distortion.
 - Automatic image alt-text generation must never be presented as actual image understanding.
 - Theme settings must remain portable: exports include ASCII Art and social links.

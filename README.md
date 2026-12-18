@@ -14,7 +14,7 @@ It preserves the design philosophy, user experience, and functionality of the or
 - Terminal-inspired aesthetics
 - Text-oriented interface
 - Simple and intuitive navigation
-- ASCII Art support with ANSI color codes
+- ASCII Art support with ANSI color codes and per-character `{color}` markers
 - Extensive user customization through the WordPress admin GUI
 - Lightweight, fast, and accessible interface
 

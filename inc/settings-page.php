@@ -388,7 +388,9 @@ function ffn_render_settings_social(): void {
  * @return void
  */
 function ffn_render_settings_ascii(): void {
-	$ascii = (string) ffn_get_option( 'ascii' );
+	$ascii  = (string) ffn_get_option( 'ascii' );
+	$ansi   = ffn_ansi_palette();
+	$labels = ffn_ansi_color_labels();
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_save_settings">
@@ -400,11 +402,19 @@ function ffn_render_settings_ascii(): void {
 			<?php
 			printf(
 				/* translators: %s: example ANSI escape sequence */
-				esc_html__( 'Any ASCII Art works: the homepage scales it to fit without scrolling or distortion. ANSI color codes such as %s are rendered with the ANSI Colors palette. Leave the field empty to use the bundled default art.', 'fetchfolio-next' ),
+				esc_html__( 'Any ASCII Art works: the homepage scales it to fit without scrolling or distortion. ANSI color codes such as %s are rendered with the ANSI Colors palette. You can also wrap text in color markers like {red}...{/}, or select text and pick a color below. Leave the field empty to use the bundled default art.', 'fetchfolio-next' ),
 				'<code>\x1b[31m</code>'
 			);
 			?>
 		</p>
+
+		<div class="ffn-ascii-colors" id="ffn-ascii-colors">
+			<span class="ffn-ascii-colors-label"><?php esc_html_e( 'Colors:', 'fetchfolio-next' ); ?></span>
+			<?php foreach ( $labels as $ffn_key => $ffn_label ) : ?>
+				<button type="button" class="ffn-ascii-color" data-color="<?php echo esc_attr( $ffn_key ); ?>" style="--ff-swatch:<?php echo esc_attr( $ansi[ $ffn_key ] ); ?>" title="<?php echo esc_attr( $ffn_label ); ?>"><span class="screen-reader-text"><?php echo esc_html( $ffn_label ); ?></span></button>
+			<?php endforeach; ?>
+			<button type="button" class="ffn-ascii-color ffn-ascii-color-reset" data-color="" title="<?php esc_attr_e( 'Reset color', 'fetchfolio-next' ); ?>"><?php esc_html_e( 'Reset', 'fetchfolio-next' ); ?></button>
+		</div>
 
 		<textarea id="ffn_ascii" name="ascii" rows="18" class="large-text code" spellcheck="false" wrap="off"><?php echo esc_textarea( $ascii ); ?></textarea>
 
@@ -488,13 +498,14 @@ function ffn_render_settings_colors(): void {
 }
 
 /**
- * Render the ANSI Colors tab form.
+ * Labels of the 16 ANSI palette colors.
  *
- * @return void
+ * Shared by the ANSI Colors tab and the ASCII Art color toolbar.
+ *
+ * @return array<string, string>
  */
-function ffn_render_settings_ansi(): void {
-	$palette = ffn_ansi_palette();
-	$labels  = array(
+function ffn_ansi_color_labels(): array {
+	return array(
 		'black'          => __( 'Black', 'fetchfolio-next' ),
 		'red'            => __( 'Red', 'fetchfolio-next' ),
 		'green'          => __( 'Green', 'fetchfolio-next' ),
@@ -512,6 +523,16 @@ function ffn_render_settings_ansi(): void {
 		'bright-cyan'    => __( 'Bright cyan', 'fetchfolio-next' ),
 		'bright-white'   => __( 'Bright white', 'fetchfolio-next' ),
 	);
+}
+
+/**
+ * Render the ANSI Colors tab form.
+ *
+ * @return void
+ */
+function ffn_render_settings_ansi(): void {
+	$palette = ffn_ansi_palette();
+	$labels  = ffn_ansi_color_labels();
 
 	ffn_render_settings_preview();
 	?>
