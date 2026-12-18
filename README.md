@@ -33,7 +33,7 @@ FetchFolio Next is a standalone WordPress theme. It does not depend on a compani
 All customization is available through the WordPress administration panel — no CSS, PHP, HTML, or JavaScript editing is required:
 
 - Homepage content: `fetch@folio`, section rows (order, target pages, labels, texts), ASCII Art, social links
-- Color palettes: predefined and custom palettes, light and dark appearance
+- Color palettes: predefined and custom palettes
 - ANSI colors: all 16 standard colors managed independently from the site palette
 - Typography: system, monospace, and proportional fonts for headings, body, and terminal sections
 - Import and export of all settings as JSON

@@ -180,14 +180,10 @@ function ffn_import_group( string $group, $value ) {
 			}
 			$base = $presets[ $preset ] ?? $presets['terminal'];
 
-			$colors = array(
+			return array(
 				'preset' => $preset,
-				'mode'   => 'light' === ( $value['mode'] ?? 'dark' ) ? 'light' : 'dark',
+				'dark'   => ffn_sanitize_palette( $value['dark'] ?? array(), $base ),
 			);
-			foreach ( array( 'dark', 'light' ) as $mode ) {
-				$colors[ $mode ] = ffn_sanitize_palette( $value[ $mode ] ?? array(), $mode, $base[ $mode ] );
-			}
-			return $colors;
 
 		case 'ansi':
 			return ffn_normalize_ansi_colors( $value, $default );

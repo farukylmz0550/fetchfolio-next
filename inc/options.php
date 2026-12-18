@@ -42,9 +42,7 @@ function ffn_option_defaults(): array {
 		'social' => array(),
 		'colors' => array(
 			'preset' => 'terminal',
-			'mode'   => 'dark',
 			'dark'   => array(),
-			'light'  => array(),
 		),
 		'ansi' => array(
 			'black'   => '#0c0c0d',

@@ -2,8 +2,8 @@
 /**
  * Interface color palettes.
  *
- * The Colors settings tab stores a preset slug (or `custom`) plus one
- * palette per appearance. This module resolves the effective palette and
+ * The Colors settings tab stores a preset slug (or `custom`) plus the
+ * custom palette. This module resolves the effective palette and
  * prints it as CSS custom properties in the document head. Values are
  * always sanitized hex colors, so they are safe in the inline style.
  *
@@ -59,169 +59,89 @@ function ffn_color_css_variables(): array {
 }
 
 /**
- * Predefined palettes, each with a dark and a light variant.
+ * Predefined palettes.
  *
  * `terminal` reproduces the original FetchFolio colors and is the
  * fallback every custom palette starts from.
  *
- * @return array<string, array{label: string, dark: array<string, string>, light: array<string, string>}>
+ * @return array<string, array{label: string} & array<string, string>>
  */
 function ffn_color_presets(): array {
 	return array(
 		'terminal'  => array(
 			'label' => __( 'Terminal (default)', 'fetchfolio-next' ),
-			'dark'  => array(
-				'bg'     => '#0c0c0d',
-				'panel'  => '#121316',
-				'bar'    => '#1e293b',
-				'border' => '#333333',
-				'text'   => '#e6e6e6',
-				'soft'   => '#cbd5e1',
-				'muted'  => '#64748b',
-				'field'  => '#0f172a',
-				'accent' => '#38bdf8',
-				'link'   => '#38bdf8',
-				'warm'   => '#facc15',
-				'error'  => '#ef4444',
-			),
-			'light' => array(
-				'bg'     => '#f1f3f5',
-				'panel'  => '#ffffff',
-				'bar'    => '#e2e8f0',
-				'border' => '#aab4c0',
-				'text'   => '#17212b',
-				'soft'   => '#334155',
-				'muted'  => '#526170',
-				'field'  => '#ffffff',
-				'accent' => '#075e7d',
-				'link'   => '#075e7d',
-				'warm'   => '#8a5700',
-				'error'  => '#ef4444',
-			),
+			'bg'     => '#0c0c0d',
+			'panel'  => '#121316',
+			'bar'    => '#1e293b',
+			'border' => '#333333',
+			'text'   => '#e6e6e6',
+			'soft'   => '#cbd5e1',
+			'muted'  => '#64748b',
+			'field'  => '#0f172a',
+			'accent' => '#38bdf8',
+			'link'   => '#38bdf8',
+			'warm'   => '#facc15',
+			'error'  => '#ef4444',
 		),
 		'solarized' => array(
 			'label' => __( 'Solarized', 'fetchfolio-next' ),
-			'dark'  => array(
-				'bg'     => '#002b36',
-				'panel'  => '#073642',
-				'bar'    => '#073642',
-				'border' => '#586e75',
-				'text'   => '#93a1a1',
-				'soft'   => '#839496',
-				'muted'  => '#586e75',
-				'field'  => '#073642',
-				'accent' => '#268bd2',
-				'link'   => '#268bd2',
-				'warm'   => '#b58900',
-				'error'  => '#dc322f',
-			),
-			'light' => array(
-				'bg'     => '#fdf6e3',
-				'panel'  => '#eee8d5',
-				'bar'    => '#eee8d5',
-				'border' => '#93a1a1',
-				'text'   => '#073642',
-				'soft'   => '#586e75',
-				'muted'  => '#839496',
-				'field'  => '#eee8d5',
-				'accent' => '#1f6f9f',
-				'link'   => '#1f6f9f',
-				'warm'   => '#7a5c00',
-				'error'  => '#b3261e',
-			),
+			'bg'     => '#002b36',
+			'panel'  => '#073642',
+			'bar'    => '#073642',
+			'border' => '#586e75',
+			'text'   => '#93a1a1',
+			'soft'   => '#839496',
+			'muted'  => '#586e75',
+			'field'  => '#073642',
+			'accent' => '#268bd2',
+			'link'   => '#268bd2',
+			'warm'   => '#b58900',
+			'error'  => '#dc322f',
 		),
 		'nord'      => array(
 			'label' => __( 'Nord', 'fetchfolio-next' ),
-			'dark'  => array(
-				'bg'     => '#2e3440',
-				'panel'  => '#3b4252',
-				'bar'    => '#3b4252',
-				'border' => '#4c566a',
-				'text'   => '#eceff4',
-				'soft'   => '#d8dee9',
-				'muted'  => '#7b88a1',
-				'field'  => '#3b4252',
-				'accent' => '#88c0d0',
-				'link'   => '#88c0d0',
-				'warm'   => '#ebcb8b',
-				'error'  => '#bf616a',
-			),
-			'light' => array(
-				'bg'     => '#eceff4',
-				'panel'  => '#ffffff',
-				'bar'    => '#e5e9f0',
-				'border' => '#9aa5b5',
-				'text'   => '#2e3440',
-				'soft'   => '#434c5e',
-				'muted'  => '#6d7787',
-				'field'  => '#ffffff',
-				'accent' => '#4a6690',
-				'link'   => '#4a6690',
-				'warm'   => '#7a5c00',
-				'error'  => '#a84a52',
-			),
+			'bg'     => '#2e3440',
+			'panel'  => '#3b4252',
+			'bar'    => '#3b4252',
+			'border' => '#4c566a',
+			'text'   => '#eceff4',
+			'soft'   => '#d8dee9',
+			'muted'  => '#7b88a1',
+			'field'  => '#3b4252',
+			'accent' => '#88c0d0',
+			'link'   => '#88c0d0',
+			'warm'   => '#ebcb8b',
+			'error'  => '#bf616a',
 		),
 		'dracula'   => array(
 			'label' => __( 'Dracula', 'fetchfolio-next' ),
-			'dark'  => array(
-				'bg'     => '#282a36',
-				'panel'  => '#21222c',
-				'bar'    => '#21222c',
-				'border' => '#44475a',
-				'text'   => '#f8f8f2',
-				'soft'   => '#d7d9e6',
-				'muted'  => '#6272a4',
-				'field'  => '#21222c',
-				'accent' => '#bd93f9',
-				'link'   => '#8be9fd',
-				'warm'   => '#f1fa8c',
-				'error'  => '#ff5555',
-			),
-			'light' => array(
-				'bg'     => '#fffbeb',
-				'panel'  => '#ffffff',
-				'bar'    => '#f1eee3',
-				'border' => '#cfcfde',
-				'text'   => '#1f1f1f',
-				'soft'   => '#4d4a3e',
-				'muted'  => '#6c664b',
-				'field'  => '#ffffff',
-				'accent' => '#644ac9',
-				'link'   => '#036a96',
-				'warm'   => '#a34d14',
-				'error'  => '#cb3a2a',
-			),
+			'bg'     => '#282a36',
+			'panel'  => '#21222c',
+			'bar'    => '#21222c',
+			'border' => '#44475a',
+			'text'   => '#f8f8f2',
+			'soft'   => '#d7d9e6',
+			'muted'  => '#6272a4',
+			'field'  => '#21222c',
+			'accent' => '#bd93f9',
+			'link'   => '#8be9fd',
+			'warm'   => '#f1fa8c',
+			'error'  => '#ff5555',
 		),
 		'gruvbox'   => array(
 			'label' => __( 'Gruvbox', 'fetchfolio-next' ),
-			'dark'  => array(
-				'bg'     => '#282828',
-				'panel'  => '#32302f',
-				'bar'    => '#3c3836',
-				'border' => '#504945',
-				'text'   => '#ebdbb2',
-				'soft'   => '#d5c4a1',
-				'muted'  => '#928374',
-				'field'  => '#32302f',
-				'accent' => '#83a598',
-				'link'   => '#83a598',
-				'warm'   => '#fabd2f',
-				'error'  => '#fb4934',
-			),
-			'light' => array(
-				'bg'     => '#fbf1c7',
-				'panel'  => '#f2e5bc',
-				'bar'    => '#ebdbb2',
-				'border' => '#bdae93',
-				'text'   => '#3c3836',
-				'soft'   => '#504945',
-				'muted'  => '#928374',
-				'field'  => '#f2e5bc',
-				'accent' => '#076678',
-				'link'   => '#076678',
-				'warm'   => '#b57614',
-				'error'  => '#9d0006',
-			),
+			'bg'     => '#282828',
+			'panel'  => '#32302f',
+			'bar'    => '#3c3836',
+			'border' => '#504945',
+			'text'   => '#ebdbb2',
+			'soft'   => '#d5c4a1',
+			'muted'  => '#928374',
+			'field'  => '#32302f',
+			'accent' => '#83a598',
+			'link'   => '#83a598',
+			'warm'   => '#fabd2f',
+			'error'  => '#fb4934',
 		),
 	);
 }
@@ -235,18 +155,17 @@ function ffn_color_presets(): array {
  * @param string $mode `dark` or `light`.
  * @return array<string, string>
  */
-function ffn_color_palette( string $mode ): array {
-	$mode    = 'light' === $mode ? 'light' : 'dark';
+function ffn_color_palette(): array {
 	$colors  = ffn_get_option( 'colors' );
 	$presets = ffn_color_presets();
 	$preset  = is_array( $colors ) ? sanitize_key( (string) ( $colors['preset'] ?? 'terminal' ) ) : 'terminal';
 
 	if ( 'custom' !== $preset && isset( $presets[ $preset ] ) ) {
-		return $presets[ $preset ][ $mode ];
+		return $presets[ $preset ];
 	}
 
-	$palette = $presets['terminal'][ $mode ];
-	$stored  = is_array( $colors ) && is_array( $colors[ $mode ] ?? null ) ? $colors[ $mode ] : array();
+	$palette = $presets['terminal'];
+	$stored  = is_array( $colors ) && is_array( $colors['dark'] ?? null ) ? $colors['dark'] : array();
 	foreach ( $palette as $key => $default ) {
 		$color           = sanitize_hex_color( (string) ( $stored[ $key ] ?? '' ) );
 		$palette[ $key ] = $color ? $color : $default;
@@ -259,12 +178,11 @@ function ffn_color_palette( string $mode ): array {
  * Sanitize one posted palette, falling back to a base palette per key.
  *
  * @param mixed                     $raw      Raw posted values.
- * @param string                    $mode     `dark` or `light`.
  * @param array<string, string>|null $fallback Base palette; defaults to the current one.
  * @return array<string, string>
  */
-function ffn_sanitize_palette( $raw, string $mode, ?array $fallback = null ): array {
-	$current = $fallback ?? ffn_color_palette( $mode );
+function ffn_sanitize_palette( $raw, ?array $fallback = null ): array {
+	$current = $fallback ?? ffn_color_palette();
 	$clean   = array();
 
 	foreach ( ffn_color_keys() as $key => $label ) {
@@ -276,7 +194,7 @@ function ffn_sanitize_palette( $raw, string $mode, ?array $fallback = null ): ar
 }
 
 /**
- * Print the effective palettes as CSS custom properties.
+ * Print the effective palette as CSS custom properties.
  *
  * Runs late in wp_head so it overrides the theme stylesheet defaults.
  * Every value is a sanitized hex color.
@@ -284,18 +202,12 @@ function ffn_sanitize_palette( $raw, string $mode, ?array $fallback = null ): ar
  * @return void
  */
 function ffn_render_color_variables(): void {
-	$map   = ffn_color_css_variables();
-	$dark  = ffn_color_palette( 'dark' );
-	$light = ffn_color_palette( 'light' );
-	$css   = array( ':root{' );
+	$map     = ffn_color_css_variables();
+	$palette = ffn_color_palette();
+	$css     = array( ':root{' );
 
 	foreach ( $map as $key => $variable ) {
-		$css[] = $variable . ':' . $dark[ $key ] . ';';
-	}
-	$css[] = '}';
-	$css[] = ':root[data-theme="light"]{';
-	foreach ( $map as $key => $variable ) {
-		$css[] = $variable . ':' . $light[ $key ] . ';';
+		$css[] = $variable . ':' . $palette[ $key ] . ';';
 	}
 	$css[] = '}';
 

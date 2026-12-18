@@ -11,10 +11,6 @@ Visual values mirror the original FetchFolio site.css.
 	font-weight: bold;
 }
 
-:root[data-theme="light"] .prompt {
-	color: #15803d;
-}
-
 .cmd {
 	color: var(--ff-soft);
 }
@@ -128,10 +124,6 @@ Visual values mirror the original FetchFolio site.css.
 	white-space: nowrap;
 }
 
-:root[data-theme="light"] .separator {
-	color: #a4b3ab;
-}
-
 /* Section navigation rows: key: value */
 .section-nav {
 	display: block;
@@ -155,20 +147,6 @@ Visual values mirror the original FetchFolio site.css.
 	text-decoration: none;
 }
 
-:root[data-theme="light"] .nav-row {
-	border: 1px solid transparent;
-	border-radius: 6px;
-	margin-bottom: 3px;
-	padding: 5px 8px;
-	gap: 8px;
-}
-
-:root[data-theme="light"] .nav-row:hover {
-	background: #e5efe7;
-	border-color: #dce8de;
-	transform: translateX(3px);
-}
-
 .key {
 	color: var(--ff-accent);
 	font-weight: bold;
@@ -183,20 +161,6 @@ Visual values mirror the original FetchFolio site.css.
 .nav-row:hover .value {
 	color: #facc15;
 	text-decoration: underline;
-}
-
-:root[data-theme="light"] .nav-row:hover .value {
-	color: #344b43;
-}
-
-:root[data-theme="light"] .key,
-:root[data-theme="light"] .user-host {
-	color: var(--ff-accent);
-}
-
-:root[data-theme="light"] .value,
-:root[data-theme="light"] .cmd {
-	color: var(--ff-soft);
 }
 
 /* About section: label + text on one flowing line */
@@ -243,16 +207,9 @@ Visual values mirror the original FetchFolio site.css.
 }
 
 /* Hover feedback is the text color only: no movement, no background. */
-.social-link:hover,
-:root[data-theme="light"] .social-link:hover {
+.social-link:hover {
 	color: var(--ff-warm);
 	text-decoration: none;
-}
-
-:root[data-theme="light"] .social-link {
-	background: transparent;
-	color: #293d37;
-	border-color: #ccd9ce;
 }
 
 /* Content pages: $ cat file.md */
@@ -386,30 +343,6 @@ Visual values mirror the original FetchFolio site.css.
 	text-align: left;
 }
 
-:root[data-theme="light"] #content,
-:root[data-theme="light"] .ff-content {
-	color: var(--ff-soft);
-}
-
-:root[data-theme="light"] #content h1,
-:root[data-theme="light"] #content h2,
-:root[data-theme="light"] #content h3,
-:root[data-theme="light"] #content h4,
-:root[data-theme="light"] #content h5,
-:root[data-theme="light"] #content h6 {
-	color: var(--ff-text);
-}
-
-:root[data-theme="light"] #content code,
-:root[data-theme="light"] #content pre {
-	background: #f0f4ef;
-	border-color: #dce4dc;
-}
-
-:root[data-theme="light"] #content blockquote {
-	color: var(--ff-muted);
-}
-
 /* Back link */
 .back-link {
 	display: inline-block;
@@ -443,15 +376,6 @@ Visual values mirror the original FetchFolio site.css.
 .blog-card:hover {
 	border-left-color: var(--ff-accent);
 	background: var(--ff-hover);
-}
-
-:root[data-theme="light"] .blog-card {
-	border-left-color: #ccd9ce;
-	border-radius: 0 6px 6px 0;
-}
-
-:root[data-theme="light"] .blog-card:hover {
-	background: #f0f4ec;
 }
 
 .blog-title {
@@ -503,11 +427,6 @@ Visual values mirror the original FetchFolio site.css.
 
 .blog-empty {
 	color: #64748b;
-}
-
-:root[data-theme="light"] .blog-meta,
-:root[data-theme="light"] .blog-empty {
-	color: var(--ff-muted);
 }
 
 /* Pagination */
@@ -639,10 +558,6 @@ button:hover,
 .consent-button.consent-accept {
 	border-color: var(--ff-accent);
 	color: var(--ff-accent);
-}
-
-:root[data-theme="light"] .consent-banner {
-	box-shadow: 0 12px 36px rgba(35, 55, 42, 0.14);
 }
 
 @media (max-width: 620px) {

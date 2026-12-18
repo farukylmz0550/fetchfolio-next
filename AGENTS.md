@@ -77,7 +77,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 
 **`css/` — styling only, split by concern:**
 
-- `base.css` — variables (dark/light), reset, typography, accessibility basics
+- `base.css` — variables (dark palette), reset, typography, accessibility basics
 - `layout.css` — terminal window, title bar, body, responsive structure
 - `terminal.css` — components: ASCII, nav rows, social labels, blog cards, content, forms
 - `admin.css` — settings screen only
@@ -85,7 +85,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 **`assets/`** — files shipped with the theme (`ascii-art.txt` default, `js/preferences.js`, icons, images).
 
 **JavaScript** — front end: one file only, `assets/js/preferences.js`
-(theme toggle + consent banner, which records the choice in the WP Consent
+(consent banner, which records the choice in the WP Consent
 API when that plugin is active; progressive enhancement; core content
 works without it). Admin: `assets/js/settings.js` adds, removes and
 reorders the repeatable Social Links rows on the settings
@@ -166,6 +166,9 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
   its feature set (homepage profile rows, block alignment, profile import
   group) are gone. The homepage shows the terminal identity, section nav,
   about text, and social links.
+- **Dark-only appearance** (user decision): the title-bar light/dark toggle
+  was removed and the site always uses the dark palette; the Colors tab
+  edits that single palette.
 - **Consent integration** (user decision): the banner is the site's consent
   management provider. When the WP Consent API plugin is active,
   `inc/consent.php` declares an opt-in consent type and `preferences.js`
@@ -190,8 +193,8 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
   is yellow text (no movement or background change).
 - **UI mirrors the original FetchFolio** (user decision): fixed 800×480
   terminal window centered on an ambient gradient background, original color
-  variables and light-theme treatment, `## ` heading prefix, left-border blog
-  cards, theme toggle in the title bar, consent banner. Spec-mandated
+  variables, `## ` heading prefix, left-border blog
+  cards, consent banner. Spec-mandated
   differences stay: social links are text labels, not platform logos.
 - Minimum versions: PHP 8.0, WordPress 6.4. Text domain: `fetchfolio-next`.
 

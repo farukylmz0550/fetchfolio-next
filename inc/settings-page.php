@@ -388,19 +388,17 @@ function ffn_render_settings_ascii(): void {
 }
 
 /**
- * Render the color inputs for one appearance.
+ * Render the color inputs.
  *
- * @param string                $mode    `dark` or `light`.
  * @param array<string, string> $palette Effective palette.
  * @return void
  */
-function ffn_render_color_fields( string $mode, array $palette ): void {
+function ffn_render_color_fields( array $palette ): void {
 	echo '<div class="ffn-color-grid">';
 	foreach ( ffn_color_keys() as $key => $label ) {
 		printf(
-			'<label class="ffn-color-field"><span>%1$s</span><input type="color" name="colors_%2$s[%3$s]" value="%4$s"></label>',
+			'<label class="ffn-color-field"><span>%1$s</span><input type="color" name="colors[%2$s]" value="%3$s"></label>',
 			esc_html( $label ),
-			esc_attr( $mode ),
 			esc_attr( $key ),
 			esc_attr( $palette[ $key ] ?? '#000000' )
 		);
@@ -420,7 +418,6 @@ function ffn_render_settings_colors(): void {
 	if ( 'custom' !== $preset && ! isset( $presets[ $preset ] ) ) {
 		$preset = 'terminal';
 	}
-	$mode = is_array( $colors ) && 'light' === ( $colors['mode'] ?? 'dark' ) ? 'light' : 'dark';
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_save_settings">
@@ -441,23 +438,10 @@ function ffn_render_settings_colors(): void {
 					<p class="description"><?php esc_html_e( 'Choosing a preset and saving loads its colors. Editing any color below switches the palette to Custom.', 'fetchfolio-next' ); ?></p>
 				</td>
 			</tr>
-			<tr>
-				<th scope="row"><?php esc_html_e( 'Default appearance', 'fetchfolio-next' ); ?></th>
-				<td>
-					<fieldset>
-						<label><input type="radio" name="color_mode" value="dark" <?php checked( $mode, 'dark' ); ?>> <?php esc_html_e( 'Dark', 'fetchfolio-next' ); ?></label>
-						<label><input type="radio" name="color_mode" value="light" <?php checked( $mode, 'light' ); ?>> <?php esc_html_e( 'Light', 'fetchfolio-next' ); ?></label>
-					</fieldset>
-					<p class="description"><?php esc_html_e( 'Visitors can still switch appearances with the title-bar toggle.', 'fetchfolio-next' ); ?></p>
-				</td>
-			</tr>
 		</tbody></table>
 
-		<h2><?php esc_html_e( 'Dark appearance', 'fetchfolio-next' ); ?></h2>
-		<?php ffn_render_color_fields( 'dark', ffn_color_palette( 'dark' ) ); ?>
-
-		<h2><?php esc_html_e( 'Light appearance', 'fetchfolio-next' ); ?></h2>
-		<?php ffn_render_color_fields( 'light', ffn_color_palette( 'light' ) ); ?>
+		<h2><?php esc_html_e( 'Colors', 'fetchfolio-next' ); ?></h2>
+		<?php ffn_render_color_fields( ffn_color_palette() ); ?>
 
 		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
 	</form>
@@ -828,7 +812,7 @@ function ffn_save_ascii_settings( array $input ): void {
 }
 
 /**
- * Save the Colors tab: preset, default appearance and both palettes.
+ * Save the Colors tab: preset and palette.
  *
  * Picking a different preset adopts its colors and ignores the posted
  * fields (they still show the previous palette). With the same preset,
@@ -846,17 +830,13 @@ function ffn_save_colors_settings( array $input ): void {
 		$posted = 'custom';
 	}
 
-	$mode = 'light' === ( $input['color_mode'] ?? 'dark' ) ? 'light' : 'dark';
-
-	$dark  = ffn_sanitize_palette( $input['colors_dark'] ?? array(), 'dark' );
-	$light = ffn_sanitize_palette( $input['colors_light'] ?? array(), 'light' );
+	$palette = ffn_sanitize_palette( $input['colors'] ?? array() );
 
 	if ( $posted !== $current && isset( $presets[ $posted ] ) ) {
 		// The user switched preset: adopt it as-is.
-		$dark   = $presets[ $posted ]['dark'];
-		$light  = $presets[ $posted ]['light'];
-		$preset = $posted;
-	} elseif ( 'custom' !== $posted && isset( $presets[ $posted ] ) && ( $dark !== $presets[ $posted ]['dark'] || $light !== $presets[ $posted ]['light'] ) ) {
+		$palette = $presets[ $posted ];
+		$preset  = $posted;
+	} elseif ( 'custom' !== $posted && isset( $presets[ $posted ] ) && $palette !== $presets[ $posted ] ) {
 		// Preset kept but a color was edited.
 		$preset = 'custom';
 	} else {
@@ -867,9 +847,7 @@ function ffn_save_colors_settings( array $input ): void {
 		'colors',
 		array(
 			'preset' => $preset,
-			'mode'   => $mode,
-			'dark'   => $dark,
-			'light'  => $light,
+			'dark'   => $palette,
 		)
 	);
 }
