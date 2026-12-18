@@ -211,7 +211,7 @@ End-to-end scripts live in `tests/e2e/` and run against the local Docker WordPre
 - Original source code must be reviewed and adapted, not copied blindly.
 - Page structures, layouts, UX, navigation logic, and terminal aesthetics stay as close to the original as possible; changes focus on technical improvement and customization.
 - ASCII Art must support arbitrary user content with ANSI colors and must never require horizontal or vertical scrolling at any screen size; characters must not be distorted.
-- Social links are text labels, not platform logos, and are fully user-editable.
+- Social links are text labels, not platform logos, and are fully user-editable. URLs may be web addresses or `mailto:` addresses; `mailto:` links render without `target`/`rel`.
 - The theme provides a license page (GPL-3.0, not user-editable, not linked from the homepage) and a user-editable privacy policy page, both reachable via their own URLs.
 - `robots.txt` is a crawling directive, not access control. `ai.txt` is a policy declaration, not technical enforcement. `llms.txt` is not yet a universal standard.
 - ANSI escapes in ASCII Art are converted to HTML spans on the server (`ffn_ansi_to_html()`), colored from the independent 16-color `ffn_ansi` palette. `{red}...{/}` markers are shorthand for the same SGR sequences and are converted before rendering (`inc/ascii-colors.php`); unknown markers stay literal. The art grid is measured after stripping escapes and scaled only with CSS container query units: no JavaScript, no scrollbars, no character distortion.

@@ -326,7 +326,7 @@ function ffn_render_settings_social(): void {
 		<input type="hidden" name="ffn_tab" value="social">
 
 		<h2><?php esc_html_e( 'Social links', 'fetchfolio-next' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'Shown on the homepage as text buttons like [gh]. The label is the text inside the brackets; leave the URL empty to hide a button. Nothing appears on the homepage until you add links here (maximum 6).', 'fetchfolio-next' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Shown on the homepage as text buttons like [gh]. The label is the text inside the brackets; leave the URL empty to hide a button. Both regular URLs and mailto: addresses are supported. Nothing appears on the homepage until you add links here (maximum 6).', 'fetchfolio-next' ); ?></p>
 
 		<div class="ffn-social-rows" id="ffn-social-rows">
 			<?php foreach ( $links as $ffn_i => $link ) : ?>
@@ -957,7 +957,7 @@ function ffn_normalize_social_links( array $rows ): array {
 		}
 		$label = sanitize_text_field( (string) ( $row['label'] ?? '' ) );
 		$url   = trim( (string) ( $row['url'] ?? '' ) );
-		if ( '' !== $url && ! preg_match( '~^https?://~i', $url ) ) {
+		if ( '' !== $url && ! preg_match( '~^(?:https?://|mailto:)~i', $url ) ) {
 			$url = 'https://' . $url;
 		}
 		$url = esc_url_raw( $url );
@@ -969,9 +969,13 @@ function ffn_normalize_social_links( array $rows ): array {
 		if ( '' === $url ) {
 			continue;
 		}
-		// A URL without a label falls back to its host name.
+		// A URL without a label falls back to its host, or to the address
+		// part for mailto: links.
 		if ( '' === $label ) {
 			$label = (string) wp_parse_url( $url, PHP_URL_HOST );
+			if ( '' === $label ) {
+				$label = (string) wp_parse_url( $url, PHP_URL_PATH );
+			}
 			$label = preg_replace( '/^www\./', '', $label );
 		}
 

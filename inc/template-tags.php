@@ -76,7 +76,7 @@ function ffn_social_links(): array {
 		if ( '' === $label || '' === $url ) {
 			continue;
 		}
-		if ( ! preg_match( '~^https?://~i', $url ) ) {
+		if ( ! preg_match( '~^(?:https?://|mailto:)~i', $url ) ) {
 			$url = 'https://' . $url;
 		}
 		$visible[] = array(
@@ -576,9 +576,11 @@ function ffn_render_social_links(): void {
 
 	echo '<nav class="social-links" aria-label="' . esc_attr__( 'Profiles', 'fetchfolio-next' ) . '">';
 	foreach ( $links as $link ) {
+		$is_mail = 0 === stripos( $link['url'], 'mailto:' );
 		printf(
-			'<a class="social-link" href="%1$s" target="_blank" rel="noopener noreferrer"><span class="social-label">[%2$s]</span></a>',
+			'<a class="social-link" href="%1$s"%2$s><span class="social-label">[%3$s]</span></a>',
 			esc_url( $link['url'] ),
+			$is_mail ? '' : ' target="_blank" rel="noopener noreferrer"',
 			esc_html( $link['label'] )
 		);
 	}
