@@ -84,8 +84,12 @@ function ffn_render_settings_page(): void {
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'fetchfolio-next' ); ?></p></div>
 		<?php endif; ?>
 
+		<?php if ( isset( $_GET['restored'] ) ) : ?>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings restored to the theme defaults.', 'fetchfolio-next' ); ?></p></div>
+		<?php endif; ?>
+
 		<?php if ( isset( $_GET['ffn_error'] ) ) : ?>
-			<div class="notice notice-error is-dismissible"><p><?php echo esc_html( ffn_import_error_message( sanitize_key( wp_unslash( $_GET['ffn_error'] ) ) ) ); ?></p></div>
+			<div class="notice notice-error is-dismissible"><p><?php echo esc_html( ffn_settings_error_message( sanitize_key( wp_unslash( $_GET['ffn_error'] ) ) ) ); ?></p></div>
 		<?php endif; ?>
 
 		<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Settings sections', 'fetchfolio-next' ); ?>">
@@ -147,7 +151,7 @@ function ffn_render_settings_general(): void {
 			</tr>
 		</tbody></table>
 
-		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+		<?php ffn_settings_submit_buttons(); ?>
 	</form>
 	<?php
 }
@@ -280,7 +284,7 @@ function ffn_render_settings_homepage(): void {
 			</tr>
 		</tbody></table>
 
-		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+		<?php ffn_settings_submit_buttons(); ?>
 	</form>
 	<?php
 }
@@ -354,7 +358,7 @@ function ffn_render_settings_social(): void {
 			<button type="button" class="button" id="ffn-social-add"><?php esc_html_e( 'Add link', 'fetchfolio-next' ); ?></button>
 		</p>
 
-		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+		<?php ffn_settings_submit_buttons(); ?>
 	</form>
 	<?php
 }
@@ -399,7 +403,7 @@ function ffn_render_settings_ascii(): void {
 			<a href="<?php echo esc_url( home_url( '/home' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Preview on the homepage', 'fetchfolio-next' ); ?></a>
 		</p>
 
-		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+		<?php ffn_settings_submit_buttons(); ?>
 	</form>
 	<?php
 }
@@ -460,7 +464,7 @@ function ffn_render_settings_colors(): void {
 		<h2><?php esc_html_e( 'Colors', 'fetchfolio-next' ); ?></h2>
 		<?php ffn_render_color_fields( ffn_color_palette() ); ?>
 
-		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+		<?php ffn_settings_submit_buttons(); ?>
 	</form>
 	<?php
 }
@@ -515,7 +519,7 @@ function ffn_render_settings_ansi(): void {
 			</label>
 		</p>
 
-		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+		<?php ffn_settings_submit_buttons(); ?>
 	</form>
 	<?php
 }
@@ -574,7 +578,7 @@ function ffn_render_settings_typography(): void {
 			</tr>
 		</tbody></table>
 
-		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ) ); ?>
+		<?php ffn_settings_submit_buttons(); ?>
 	</form>
 	<?php
 }
@@ -603,6 +607,33 @@ function ffn_render_settings_io(): void {
 		<p><input type="file" name="ffn_import" accept="application/json,.json" required></p>
 		<?php submit_button( __( 'Import settings', 'fetchfolio-next' ), 'secondary', '', false ); ?>
 	</form>
+
+	<h2><?php esc_html_e( 'Restore defaults', 'fetchfolio-next' ); ?></h2>
+	<p class="description"><?php esc_html_e( 'Delete every stored theme setting and fall back to the theme defaults. This cannot be undone.', 'fetchfolio-next' ); ?></p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="ffn_save_settings">
+		<?php wp_nonce_field( 'ffn_save_settings' ); ?>
+		<input type="hidden" name="ffn_tab" value="io">
+		<p><label><input type="checkbox" name="ffn_reset_confirm" value="1" required> <?php esc_html_e( 'I understand that all theme settings will be reset.', 'fetchfolio-next' ); ?></label></p>
+		<?php submit_button( __( 'Restore all defaults', 'fetchfolio-next' ), 'delete', 'ffn_reset', false ); ?>
+	</form>
+	<?php
+}
+
+/**
+ * Save and reset buttons shared by the settings tab forms.
+ *
+ * @param bool $with_reset Whether to include the per-tab reset button.
+ * @return void
+ */
+function ffn_settings_submit_buttons( bool $with_reset = true ): void {
+	?>
+	<p class="submit">
+		<?php submit_button( __( 'Save Settings', 'fetchfolio-next' ), 'primary', 'submit', false ); ?>
+		<?php if ( $with_reset ) : ?>
+			<?php submit_button( __( 'Restore defaults', 'fetchfolio-next' ), 'secondary', 'ffn_reset', false ); ?>
+		<?php endif; ?>
+	</p>
 	<?php
 }
 
@@ -626,7 +657,39 @@ function ffn_render_settings_placeholder( string $label ): void {
 }
 
 /**
+ * Stored option groups a settings tab owns.
+ *
+ * @param string $tab Tab slug.
+ * @return string[] Group names without the `ffn_` prefix.
+ */
+function ffn_tab_option_groups( string $tab ): array {
+	switch ( $tab ) {
+		case 'general':
+			return array( 'identity' );
+		case 'homepage':
+			return array( 'strings', 'home' );
+		case 'ascii':
+			return array( 'ascii' );
+		case 'social':
+			return array( 'social' );
+		case 'colors':
+			return array( 'colors' );
+		case 'ansi':
+			return array( 'ansi' );
+		case 'typography':
+			return array( 'typography' );
+		case 'io':
+			return array_keys( ffn_option_defaults() );
+		default:
+			return array();
+	}
+}
+
+/**
  * Save handler for the settings forms (one handler per tab via ffn_tab).
+ *
+ * Also handles the "Restore defaults" buttons: the stored options of the
+ * tab are deleted, so the theme falls back to its defaults on read.
  *
  * @return void
  */
@@ -638,6 +701,36 @@ function ffn_save_settings(): void {
 
 	$input = wp_unslash( $_POST );
 	$tab   = sanitize_key( $input['ffn_tab'] ?? 'general' );
+
+	if ( isset( $input['ffn_reset'] ) ) {
+		if ( 'io' === $tab && empty( $input['ffn_reset_confirm'] ) ) {
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'page'      => 'fetchfolio-next',
+						'tab'       => $tab,
+						'ffn_error' => 'confirm',
+					),
+					admin_url( 'themes.php' )
+				)
+			);
+			exit;
+		}
+		foreach ( ffn_tab_option_groups( $tab ) as $group ) {
+			delete_option( 'ffn_' . $group );
+		}
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'     => 'fetchfolio-next',
+					'tab'      => $tab,
+					'restored' => '1',
+				),
+				admin_url( 'themes.php' )
+			)
+		);
+		exit;
+	}
 
 	$import_error = '';
 	if ( 'social' === $tab ) {

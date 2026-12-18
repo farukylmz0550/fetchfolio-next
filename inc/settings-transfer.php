@@ -54,7 +54,7 @@ add_action( 'admin_post_ffn_export_settings', 'ffn_export_settings' );
  * @param string $code Error code from ffn_import_settings().
  * @return string
  */
-function ffn_import_error_message( string $code ): string {
+function ffn_settings_error_message( string $code ): string {
 	switch ( $code ) {
 		case 'upload':
 			return __( 'No file was uploaded. Choose a JSON file exported from this theme.', 'fetchfolio-next' );
@@ -65,6 +65,8 @@ function ffn_import_error_message( string $code ): string {
 		case 'format':
 		default:
 			return __( 'The file does not contain recognizable FetchFolio Next settings. Nothing was changed.', 'fetchfolio-next' );
+		case 'confirm':
+			return __( 'Tick the confirmation box before restoring all defaults.', 'fetchfolio-next' );
 	}
 }
 
