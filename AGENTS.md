@@ -128,6 +128,8 @@ Testing must cover **all page types**, not just the homepage.
 
 No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is performed manually or with local tooling.
 
+End-to-end scripts live in `tests/e2e/` and run against the local Docker WordPress instance. Each script prints one PASS/FAIL line per check and exits non-zero on failure.
+
 ## 7. Development Rules
 
 - **Documentation language:** all project documentation must be written in clear English (README.md, AGENTS.md, guides, changelogs). This does not restrict website content language.
