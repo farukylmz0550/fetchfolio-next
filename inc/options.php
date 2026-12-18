@@ -74,9 +74,7 @@ function ffn_option_defaults(): array {
 			'line_height'  => 1.8,
 		),
 		'strings'  => array(
-			'blog_label'       => 'Blog',
-			'blog_description' => 'Notes, guides & updates',
-			'nav'              => array(),
+			'nav' => array(),
 		),
 	);
 }

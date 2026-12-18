@@ -182,10 +182,12 @@ function ffn_home_nav_items(): array {
 		$value    = (string) ( $override['value'] ?? '' );
 
 		if ( $page_id === $posts_page_id ) {
+			// Legacy Blog row texts are still honored until the Homepage
+			// tab is saved, which moves them into the row override.
 			$blog_label = (string) ( $strings['blog_label'] ?? '' );
 			$blog_desc  = (string) ( $strings['blog_description'] ?? '' );
-			$title      = '' !== $blog_label ? $blog_label : ( '' !== $label ? $label : __( 'Blog', 'fetchfolio-next' ) );
-			$excerpt    = '' !== $blog_desc ? $blog_desc : ( '' !== $value ? $value : __( 'Notes, guides & updates', 'fetchfolio-next' ) );
+			$title      = '' !== $label ? $label : ( '' !== $blog_label ? $blog_label : __( 'Blog', 'fetchfolio-next' ) );
+			$excerpt    = '' !== $value ? $value : ( '' !== $blog_desc ? $blog_desc : __( 'Notes, guides & updates', 'fetchfolio-next' ) );
 		} else {
 			$title   = '' !== $label ? $label : get_the_title( $page );
 			$excerpt = '' !== $value ? $value : wp_trim_words( wp_strip_all_tags( $page->post_content ), 7, '…' );

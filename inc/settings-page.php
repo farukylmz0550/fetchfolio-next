@@ -182,15 +182,21 @@ function ffn_render_settings_general(): void {
  * @return void
  */
 function ffn_render_section_row( $index, ?WP_Post $selected, array $choices, array $override ): void {
-	$index = (string) $index;
+	$index   = (string) $index;
+	$blog_id = (int) get_option( 'page_for_posts' );
 	?>
 	<tr class="ffn-section-row">
 		<th scope="row">
 			<select class="ffn-section-page" name="section_page[<?php echo esc_attr( $index ); ?>]">
 				<?php foreach ( $choices as $ffn_choice ) : ?>
+					<?php
+					$ffn_excerpt = (int) $ffn_choice->ID === $blog_id
+						? __( 'Notes, guides & updates', 'fetchfolio-next' )
+						: wp_trim_words( wp_strip_all_tags( $ffn_choice->post_content ), 7, '…' );
+					?>
 					<option value="<?php echo (int) $ffn_choice->ID; ?>"
 						data-title="<?php echo esc_attr( get_the_title( $ffn_choice ) ); ?>"
-						data-excerpt="<?php echo esc_attr( wp_trim_words( wp_strip_all_tags( $ffn_choice->post_content ), 7, '…' ) ); ?>"
+						data-excerpt="<?php echo esc_attr( $ffn_excerpt ); ?>"
 						<?php selected( $selected ? $selected->ID : 0, $ffn_choice->ID ); ?>>
 						<?php echo esc_html( get_the_title( $ffn_choice ) ); ?>
 					</option>
@@ -213,7 +219,7 @@ function ffn_render_section_row( $index, ?WP_Post $selected, array $choices, arr
 				<span><?php esc_html_e( 'Text', 'fetchfolio-next' ); ?></span>
 				<input type="text" class="regular-text ffn-section-value" name="nav_value[<?php echo esc_attr( $index ); ?>]"
 					value="<?php echo esc_attr( (string) ( $override['value'] ?? '' ) ); ?>"
-					placeholder="<?php echo esc_attr( $selected ? wp_trim_words( wp_strip_all_tags( $selected->post_content ), 7, '…' ) : '' ); ?>">
+					placeholder="<?php echo esc_attr( $selected && (int) $selected->ID === $blog_id ? __( 'Notes, guides & updates', 'fetchfolio-next' ) : ( $selected ? wp_trim_words( wp_strip_all_tags( $selected->post_content ), 7, '…' ) : '' ) ); ?>">
 			</label>
 		</td>
 	</tr>
@@ -221,7 +227,7 @@ function ffn_render_section_row( $index, ?WP_Post $selected, array $choices, arr
 }
 
 /**
- * Render the Homepage tab form: section rows and the blog row.
+ * Render the Homepage tab form: layout and section rows.
  *
  * @return void
  */
@@ -286,19 +292,6 @@ function ffn_render_settings_homepage(): void {
 				<?php ffn_render_section_row( 'INDEX', null, $choices, array() ); ?>
 			</template>
 		<?php endif; ?>
-
-		<h2><?php esc_html_e( 'Blog row', 'fetchfolio-next' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'Texts for the row that points to the posts page, wherever it sits in the list.', 'fetchfolio-next' ); ?></p>
-		<table class="form-table" role="presentation"><tbody>
-			<tr>
-				<th scope="row"><label for="ffn_blog_label"><?php esc_html_e( 'Label', 'fetchfolio-next' ); ?></label></th>
-				<td><input class="regular-text" type="text" id="ffn_blog_label" name="blog_label" value="<?php echo esc_attr( (string) ( $strings['blog_label'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Blog', 'fetchfolio-next' ); ?>"></td>
-			</tr>
-			<tr>
-				<th scope="row"><label for="ffn_blog_description"><?php esc_html_e( 'Description', 'fetchfolio-next' ); ?></label></th>
-				<td><input class="regular-text" type="text" id="ffn_blog_description" name="blog_description" value="<?php echo esc_attr( (string) ( $strings['blog_description'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Notes, guides & updates', 'fetchfolio-next' ); ?>"></td>
-			</tr>
-		</tbody></table>
 
 		<?php ffn_settings_submit_buttons(); ?>
 	</form>
@@ -884,13 +877,14 @@ function ffn_save_general_settings( array $input ): void {
 }
 
 /**
- * Save the Homepage tab: section row order and targets, row overrides,
- * and the blog row texts.
+ * Save the Homepage tab: section row order and targets, and row overrides.
  *
  * Rows are stored as an ordered list of page IDs in
  * `ffn_strings['rows']`; label/text overrides stay keyed by page ID in
  * `ffn_strings['nav']`. Empty override fields mean "use the automatic
  * text", so they are not stored. Only published pages are accepted.
+ * Legacy Blog row texts (`blog_label`/`blog_description`) are moved into
+ * the Blog row's override and removed.
  *
  * @param array<string, mixed> $input Unslashed request data.
  * @return void
@@ -925,12 +919,22 @@ function ffn_save_homepage_settings( array $input ): void {
 				);
 			}
 		}
+
+		// Move the legacy Blog row texts into the Blog row's override.
+		$posts_page = (int) get_option( 'page_for_posts' );
+		$legacy     = array(
+			'label' => sanitize_text_field( (string) ( $strings['blog_label'] ?? '' ) ),
+			'value' => sanitize_text_field( (string) ( $strings['blog_description'] ?? '' ) ),
+		);
+		if ( $posts_page > 0 && ( '' !== $legacy['label'] || '' !== $legacy['value'] ) && ! isset( $nav[ 'page-' . $posts_page ] ) ) {
+			$nav[ 'page-' . $posts_page ] = $legacy;
+		}
+
 		$strings['rows'] = $rows;
 		$strings['nav']  = $nav;
 	}
 
-	$strings['blog_label']       = sanitize_text_field( (string) ( $input['blog_label'] ?? '' ) );
-	$strings['blog_description'] = sanitize_text_field( (string) ( $input['blog_description'] ?? '' ) );
+	unset( $strings['blog_label'], $strings['blog_description'] );
 
 	ffn_update_option( 'strings', $strings );
 
