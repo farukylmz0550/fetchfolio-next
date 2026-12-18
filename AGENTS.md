@@ -60,16 +60,19 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `options.php` — storage layer for all `wp_options` groups (`ffn_*` prefix), defaults, merge-on-read
 - `setup.php` — theme supports, menus, content width
 - `assets.php` — style/script enqueuing in dependency order
-- `template-tags.php` — presentation helpers (terminal path, social labels, ASCII render, homepage nav items, plain-text helpers)
+- `template-tags.php` — presentation helpers (terminal path, social labels, ASCII render, homepage nav items, blog list layout, plain-text helpers)
 - `colors.php` — color presets, effective palette resolution, and the CSS custom properties printed in `wp_head`
 - `typography.php` — local font stacks, validated typography settings, and their CSS custom properties
-- `rewrite.php` — all theme rewrite rules (`/blog/<slug>`, `.md`, `llms.txt`, `ai.txt`, `/sitemap.xml`, `/licenses`), blog permalinks, `/home` canonical and root redirect, search-to-404 blocking
+- `rewrite.php` — all theme rewrite rules (`/blog/<slug>`, `.md`, `llms.txt`, `ai.txt`, `/sitemap.xml`, `/licenses`, `security.txt`, `manifest.webmanifest`), blog permalinks, `/home` canonical and root redirect, search-to-404 blocking
 - `comments.php` — comment feature disabled site-wide (comments, pings, comment feeds, comment REST routes)
 - `consent.php` — WP Consent API integration: opt-in consent type declared by the banner
 - `markdown.php` — `.md` companion URLs: HTML-to-Markdown converter and Markdown responses for pages, posts, blog index, homepage, license page
-- `technical-files.php` — `robots.txt` policy (core filter), `ai.txt`, `llms.txt`
+- `technical-files.php` — `robots.txt` policy (core filter, with pointers to the AI files), `ai.txt`, `llms.txt`
+- `site-files.php` — `security.txt` (RFC 9116) and `manifest.webmanifest` plus its head link and theme color
 - `sitemap.php` — theme `/sitemap.xml`; disables the core sitemap (`wp_sitemaps_enabled`)
-- `seo.php` — meta description, JSON-LD (WebSite/BlogPosting/WebPage), upload-time image alt defaults
+- `seo.php` — meta description and JSON-LD (WebSite/BlogPosting/WebPage)
+- `social-meta.php` — Open Graph and Twitter card tags
+- `image-alt.php` — upload-time image alt defaults
 - `license-page.php` — `/licenses` query handling and section content (GPL-3.0 + attributions)
 - `starter-content.php` — first-activation pages (about, projects, blog, privacy), reading settings
 - `settings-page.php` — Appearance → FetchFolio Next tabbed settings screen and its save handler (every tab functional)
@@ -87,8 +90,9 @@ Structure created in Phase 1. The repository root **is** the theme directory
 **JavaScript** — front end: one file only, `assets/js/preferences.js`
 (consent banner, which records the choice in the WP Consent
 API when that plugin is active; progressive enhancement; core content
-works without it). Admin: `assets/js/settings.js` adds, removes and
-reorders the repeatable Social Links rows on the settings
+works without it). Admin: `assets/js/settings.js` powers the repeatable
+row editors (Social Links; homepage section rows), the live preview on the
+appearance tabs, and the row add/remove/reorder controls on the settings
 screen — a feature that cannot be done server-side without a page reload.
 New scripts require a feature that cannot be done server-side.
 

@@ -54,18 +54,62 @@ function ffn_license_sections(): array {
 			'fetchfolio-next'
 		)
 		. ' <a href="https://github.com/farukylmz0550/fetchfolio">github.com/farukylmz0550/fetchfolio</a></li>'
+		. '</ul>';
+
+	$technologies_html = '<ul>'
 		. '<li><strong>WordPress</strong> — '
 		. esc_html__(
 			'This theme runs on WordPress and uses its PHP theme APIs. WordPress is installed separately and is not bundled with the theme. WordPress is licensed under the GNU General Public License v2.0 or later.',
 			'fetchfolio-next'
 		)
 		. ' <a href="https://wordpress.org/about/license/">wordpress.org/about/license</a></li>'
+		. '<li><strong>PHP</strong> — '
+		. esc_html__(
+			'The theme is written in PHP. PHP is installed separately and is not bundled with the theme. PHP is licensed under the PHP License 3.01.',
+			'fetchfolio-next'
+		)
+		. ' <a href="https://www.php.net/license/">php.net/license</a></li>'
+		. '<li><strong>HTML, CSS and JavaScript</strong> — '
+		. esc_html__(
+			'The interface is built on the web platform standards with plain CSS and JavaScript: no CSS framework or JavaScript library is bundled, and no fonts, icons or images are shipped apart from the default ASCII Art.',
+			'fetchfolio-next'
+		)
+		. '</li>'
+		. '<li><strong>ANSI escape sequences</strong> — '
+		. esc_html__(
+			'The color codes interpreted in ASCII Art follow the ANSI SGR sequences standardized in ECMA-48.',
+			'fetchfolio-next'
+		)
+		. ' <a href="https://ecma-international.org/publications-and-standards/standards/ecma-48/">ecma-international.org</a></li>'
+		. '</ul>';
+
+	$integrations_html = '<ul>'
+		. '<li><strong>WP Consent API</strong> — '
+		. esc_html__(
+			'Optional plugin, not bundled: when active, the consent banner records the visitor\'s choice through it. Licensed under the GNU General Public License v2.0 or later.',
+			'fetchfolio-next'
+		)
+		. '</li>'
+		. '<li><strong>WP Statistics</strong> — '
+		. esc_html__(
+			'Optional plugin, not bundled: a consent-aware analytics plugin that honors the banner choice through the WP Consent API. Licensed under the GNU General Public License v2.0 or later.',
+			'fetchfolio-next'
+		)
+		. '</li>'
 		. '</ul>';
 
 	return array(
 		array(
 			'title' => __( 'GNU General Public License v3.0', 'fetchfolio-next' ),
 			'html'  => $license_html,
+		),
+		array(
+			'title' => __( 'Technologies used', 'fetchfolio-next' ),
+			'html'  => $technologies_html,
+		),
+		array(
+			'title' => __( 'Optional integrations', 'fetchfolio-next' ),
+			'html'  => $integrations_html,
 		),
 		array(
 			'title' => __( 'Third-party attributions', 'fetchfolio-next' ),
