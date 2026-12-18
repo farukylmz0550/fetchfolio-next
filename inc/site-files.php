@@ -1,10 +1,9 @@
 <?php
 /**
- * Site metadata files: humans.txt, security.txt, manifest.webmanifest.
+ * Site metadata files: security.txt and manifest.webmanifest.
  *
- * - humans.txt credits the humans behind the site.
- * - security.txt (RFC 9116) gives a security contact; served at the
- *   canonical /.well-known/security.txt and the legacy /security.txt.
+ * - security.txt (RFC 9116) gives the theme creator's security contact;
+ *   served at the canonical /.well-known/security.txt and /security.txt.
  * - manifest.webmanifest describes the site for installable contexts;
  *   its <link> and the theme color are printed in the document head.
  *
@@ -24,55 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<string, string>
  */
 function ffn_site_files_query_vars( array $vars ): array {
-	$vars[] = 'ffn_humans_txt';
 	$vars[] = 'ffn_security_txt';
 	$vars[] = 'ffn_manifest';
 	return $vars;
 }
 add_filter( 'query_vars', 'ffn_site_files_query_vars' );
-
-/**
- * Contact address of the site administrator.
- *
- * @return string
- */
-function ffn_site_contact_email(): string {
-	return sanitize_email( (string) get_option( 'admin_email' ) );
-}
-
-/**
- * Serve /humans.txt.
- *
- * @return void
- */
-function ffn_serve_humans_txt(): void {
-	if ( ! get_query_var( 'ffn_humans_txt' ) ) {
-		return;
-	}
-
-	status_header( 200 );
-	nocache_headers();
-	header( 'Content-Type: text/plain; charset=UTF-8' );
-	header( 'X-Robots-Tag: noindex' );
-
-	$lines   = array();
-	$lines[] = '/* TEAM */';
-	$lines[] = 'Owner: ' . ffn_plain_text( (string) get_bloginfo( 'name' ) );
-	$email   = ffn_site_contact_email();
-	if ( '' !== $email ) {
-		$lines[] = 'Contact: ' . $email;
-	}
-	$lines[] = 'Site: ' . ffn_home_url();
-	$lines[] = '';
-	$lines[] = '/* SITE */';
-	$lines[] = 'Language: ' . get_bloginfo( 'language' );
-	$lines[] = 'Doctype: HTML5';
-	$lines[] = 'Software: WordPress, FetchFolio Next';
-
-	echo implode( "\n", $lines ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- plain-text response.
-	exit;
-}
-add_action( 'template_redirect', 'ffn_serve_humans_txt', 0 );
 
 /**
  * Serve /security.txt and /.well-known/security.txt (RFC 9116).
@@ -93,13 +48,12 @@ function ffn_serve_security_txt(): void {
 	$expires   = gmdate( 'Y-m-d\TH:i:s\Z', time() + ( 364 * DAY_IN_SECONDS ) );
 
 	$lines   = array();
-	$email   = ffn_site_contact_email();
-	if ( '' !== $email ) {
-		$lines[] = 'Contact: mailto:' . $email;
-	}
+	$lines[] = 'Contact: mailto:farukylmz0550@gmail.com';
 	$lines[] = 'Expires: ' . $expires;
 	$lines[] = 'Preferred-Languages: ' . substr( (string) get_bloginfo( 'language' ), 0, 2 );
 	$lines[] = 'Canonical: ' . $canonical;
+	$lines[] = '';
+	$lines[] = '# FetchFolio Next theme creator';
 
 	echo implode( "\n", $lines ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- plain-text response.
 	exit;

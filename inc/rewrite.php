@@ -44,7 +44,6 @@ function ffn_add_rewrite_rules(): void {
 	add_rewrite_rule( '^sitemap\.xml/?$', 'index.php?ffn_sitemap=1', 'top' );
 
 	// Site metadata files.
-	add_rewrite_rule( '^humans\.txt/?$', 'index.php?ffn_humans_txt=1', 'top' );
 	add_rewrite_rule( '^security\.txt/?$', 'index.php?ffn_security_txt=1', 'top' );
 	add_rewrite_rule( '^\.well-known/security\.txt/?$', 'index.php?ffn_security_txt=1', 'top' );
 	add_rewrite_rule( '^manifest\.webmanifest/?$', 'index.php?ffn_manifest=1', 'top' );
