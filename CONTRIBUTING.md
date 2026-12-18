@@ -69,7 +69,12 @@ Before opening a pull request, please check:
   distorted characters.
 
 The project has no CI workflows; testing is performed manually or with local
-tooling.
+tooling. End-to-end scripts live in `tests/e2e/` and run against a local
+Docker WordPress instance, for example:
+
+```bash
+python3 tests/e2e/ffn-ascii-test.py
+```
 
 ## Releases
 

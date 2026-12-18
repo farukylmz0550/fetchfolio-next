@@ -7,7 +7,7 @@ It preserves the design philosophy, user experience, and functionality of the or
 - **Repository:** `fetchfolio-next`
 - **Project type:** WordPress Theme
 - **License:** GPL-3.0
-- **Target version:** 1.0.1
+- **Target version:** 1.1.0
 
 ## Design Principles
 
@@ -26,21 +26,24 @@ FetchFolio Next is a standalone WordPress theme. It does not depend on a compani
 
 - Terminal-like text layout with a `fetch@folio` section
 - Text-based social links (`[gh]`, `[yt]`, `[mk]`, ...)
-- ASCII Art that scales to any screen size without scrolling, preserving character proportions and ANSI colors
+- ASCII Art that scales to any screen size without scrolling, preserving character proportions, ANSI colors, and per-character `{color}` markers
 
 ### Customization (GUI only)
 
 All customization is available through the WordPress administration panel — no CSS, PHP, HTML, or JavaScript editing is required:
 
-- Homepage content: `fetch@folio`, section rows (order, target pages, labels, texts), ASCII Art, social links
+- Homepage content: `fetch@folio`, section rows (order, target pages, labels, texts), ASCII Art (with its left/right position), social links
 - Color palettes: predefined and custom palettes
 - ANSI colors: all 16 standard colors managed independently from the site palette
 - Typography: system, monospace, and proportional fonts for headings, body, and terminal sections
+- Blog list layout: cards, table rows, or compact lines
+- Live preview of colors, ANSI colors, and typography while editing
+- Per-tab and global restore-defaults buttons
 - Import and export of all settings as JSON
 
 ### WordPress Compatibility
 
-Pages, posts, post authors, categories, tags, archives, 404 page, navigation, standard content editing, and RSS/Atom feeds. Comments are removed while the theme is active (no comment UI, feeds, or REST routes).
+Pages, posts, post authors, categories, tags, archives, 404 page, navigation, standard content editing, blog list layout variants (cards, table rows, compact lines), and RSS/Atom feeds. Comments are removed while the theme is active (no comment UI, feeds, or REST routes).
 
 ### License and Privacy
 
@@ -63,7 +66,7 @@ Semantic HTML, proper heading hierarchy, SEO titles, meta descriptions, canonica
 | License page | `https://example.com/licenses` |
 | Markdown output | `/home.md`, `/about.md`, `/blog/example-post.md`, `/licenses.md` |
 
-Technical files retain their extensions: `/robots.txt`, `/llms.txt`, `/ai.txt`, `/sitemap.xml`.
+Technical files retain their extensions: `/robots.txt`, `/llms.txt`, `/ai.txt`, `/sitemap.xml`, `/security.txt` (also at `/.well-known/security.txt`).
 
 ### Markdown Support
 
@@ -89,8 +92,8 @@ Posts and pages use the standard WordPress content system. All theme settings, A
 
 ## Requirements
 
-- WordPress (latest stable recommended)
-- PHP version compatible with the current WordPress release
+- WordPress 6.4 or later
+- PHP 8.0 or later
 - No required third-party plugins
 
 ## Installation

@@ -5,7 +5,7 @@
 **Repository:** `fetchfolio-next`  
 **Project Type:** WordPress Theme  
 **License:** GPL-3.0  
-**Target Version:** 1.0.1
+**Target Version:** 1.1.0
 
 ---
 
@@ -21,7 +21,7 @@ Core design principles:
 
 - Terminal-inspired aesthetics.
 - Text-oriented interface.
-- Information-dense profile presentation.
+- Information-dense terminal presentation.
 - Simple and intuitive navigation.
 - ASCII Art support.
 - Extensive user customization.
@@ -60,7 +60,7 @@ The theme must preserve the visual approach inspired by Fastfetch and Neofetch.
 - Terminal-like text layout.
 - ASCII Art support.
 - `fetch@folio` section.
-- Profile information.
+- Section navigation rows.
 - Text-based social links.
 - Information-dense presentation.
 - Avoid unnecessary icon usage.
@@ -74,6 +74,7 @@ ASCII Art must not be limited to displaying a monogram. Users must be able to in
 Requirements:
 
 - ANSI color codes must be supported.
+- Per-character color markers (`{red}...{/}`) must be supported as shorthand for ANSI codes.
 - Multiple colors must be usable within the same ASCII Art.
 - The existing monogram may be used, but it is not mandatory.
 - Users must be able to edit ASCII Art content.
@@ -122,17 +123,14 @@ This includes:
 
 - The `fetch@folio` section.
 - The `about:` label and its following text.
-- Profile information.
-- Interests.
-- Technical information.
 - ASCII Art.
 - Social links.
 - Social link labels.
-- Profile field order and visibility.
-- Section navigation rows: both the labels (section keys) and the value
-  texts, including the Blog row's label and its description.
+- Section navigation rows: their order, target pages, labels (section
+  keys), and value texts, including the Blog row's label and description.
+- Section rows can be added, removed, reordered, and retargeted.
 
-Users must be able to add, edit, remove, and reorder profile fields.
+Users must be able to add, edit, remove, and reorder homepage section rows.
 
 ### 4.2. Color Palettes
 
@@ -150,7 +148,7 @@ Customizable colors include:
 - Borders and separators.
 - Other interface colors.
 
-Light and dark appearance options must be available.
+A single dark appearance is used: the theme has no light mode and the Colors tab edits that one palette.
 
 Color palette changes must be configurable through the GUI.
 
@@ -184,17 +182,17 @@ Headings, body text, and terminal sections must support independent font selecti
 
 Unnecessary dependencies on external font services must be avoided.
 
-### 4.5. Profile Layout
+### 4.5. Homepage Layout
 
-Users must be able to customize the arrangement of profile fields.
+Users must be able to customize the arrangement of the homepage.
 
-- Add fields.
-- Remove fields.
-- Edit fields.
-- Reorder fields.
-- Hide and show fields.
-- Left, center, and right alignment.
-- Responsive layout adjustments for mobile screens.
+- Add section rows.
+- Remove section rows.
+- Reorder section rows.
+- Retarget a row to another page.
+- Edit row labels and value texts.
+- Place the ASCII Art to the left or right of the information on desktop.
+- Responsive layout adjustments for mobile screens (the ASCII Art stacks above the information).
 
 All these operations must be available through the GUI.
 
@@ -207,8 +205,7 @@ The following settings must be included:
 - Color palettes.
 - ANSI colors.
 - Typography.
-- Profile information.
-- Profile field arrangement.
+- Homepage section rows and their texts.
 - ASCII Art.
 - Social links.
 - Other theme customizations.
@@ -271,11 +268,9 @@ JSON-LD support must be included.
 
 The following types may be used where appropriate:
 
-- `Person`
 - `WebSite`
-- `ProfilePage`
-- `Article`
-- `SoftwareApplication`
+- `BlogPosting`
+- `WebPage`
 
 Structured data must accurately reflect the actual content. Nonexistent information must never be fabricated.
 
@@ -318,6 +313,7 @@ Technical files must retain their extensions:
 - `/llms.txt`
 - `/ai.txt`
 - `/sitemap.xml`
+- `/security.txt` (also at `/.well-known/security.txt`)
 
 No other file extensions should appear in regular page URLs.
 
@@ -555,7 +551,7 @@ Users must be able to switch away from FetchFolio Next without losing their cont
 
 - Posts and pages must use the standard WordPress content system.
 - Theme settings must be exportable.
-- Profile information must be backed up.
+- Homepage content settings (section rows, labels, texts) must be backed up.
 - ASCII Art and social links must be included in exports.
 - Changing themes must not break existing posts or pages.
 
