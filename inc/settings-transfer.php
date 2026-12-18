@@ -216,11 +216,25 @@ function ffn_import_group( string $group, $value ) {
 				);
 			}
 
-			return array(
+			$strings = array(
 				'blog_label'       => sanitize_text_field( (string) ( $value['blog_label'] ?? '' ) ),
 				'blog_description' => sanitize_text_field( (string) ( $value['blog_description'] ?? '' ) ),
 				'nav'              => $nav,
 			);
+
+			// Keep the automatic row list when the file has no explicit order.
+			if ( array_key_exists( 'rows', $value ) ) {
+				$rows = array();
+				foreach ( ( is_array( $value['rows'] ) ? $value['rows'] : array() ) as $row ) {
+					$id = (int) $row;
+					if ( $id > 0 && ! in_array( $id, $rows, true ) ) {
+						$rows[] = $id;
+					}
+				}
+				$strings['rows'] = $rows;
+			}
+
+			return $strings;
 	}
 
 	return $default;

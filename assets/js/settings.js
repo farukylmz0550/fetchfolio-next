@@ -3,7 +3,7 @@
  *
  * Admin-only, progressive enhancement: without JavaScript the existing
  * rows still save; only adding, removing and reordering rows needs this
- * script. Used by the Social Links tab.
+ * script. Used by the Social Links and Homepage tabs.
  *
  * @package fetchfolio-next
  */
@@ -12,13 +12,35 @@
 	'use strict';
 
 	/**
+	 * Keep the label/text placeholders in step with the selected page.
+	 *
+	 * @param {HTMLSelectElement} select Page selector of one section row.
+	 */
+	function syncSectionRow( select ) {
+		var option = select.options[ select.selectedIndex ];
+		var row = select.closest( '.ffn-section-row' );
+		if ( ! option || ! row ) {
+			return;
+		}
+
+		var label = row.querySelector( '.ffn-section-label' );
+		var value = row.querySelector( '.ffn-section-value' );
+		if ( label ) label.placeholder = option.dataset.title || '';
+		if ( value ) value.placeholder = option.dataset.excerpt || '';
+	}
+
+	/**
 	 * Wire up one repeatable row list.
 	 *
 	 * @param {Object} config
-	 * @param {string} config.rowsId     Id of the container holding the rows.
-	 * @param {string} config.addId      Id of the "add row" button.
-	 * @param {string} config.templateId Id of the row <template>.
-	 * @param {number} [config.max]      Optional row cap.
+	 * @param {string} config.rowsId        Id of the container holding the rows.
+	 * @param {string} config.addId         Id of the "add row" button.
+	 * @param {string} config.templateId    Id of the row <template>.
+	 * @param {string} config.rowClass      Class of one row.
+	 * @param {string} config.removeClass   Class of the remove button.
+	 * @param {string} [config.focusSelector] Element to focus after adding a row.
+	 * @param {Function} [config.onAdd]     Called with the new row element.
+	 * @param {number} [config.max]         Optional row cap.
 	 */
 	function setupRepeatable( config ) {
 		var rows = document.getElementById( config.rowsId );
@@ -32,12 +54,14 @@
 			return;
 		}
 
+		var rowSelector = '.' + config.rowClass;
+
 		// Monotonic index: never reuses a removed row's field names, so a
 		// stale index can never overwrite a surviving row on save.
-		var nextIndex = rows.querySelectorAll( '.ffn-social-row' ).length;
+		var nextIndex = rows.querySelectorAll( rowSelector ).length;
 
 		function rowCount() {
-			return rows.querySelectorAll( '.ffn-social-row' ).length;
+			return rows.querySelectorAll( rowSelector ).length;
 		}
 
 		function refreshAddButton() {
@@ -50,20 +74,26 @@
 			}
 			var html = template.innerHTML.replace( /INDEX/g, String( nextIndex++ ) );
 			rows.insertAdjacentHTML( 'beforeend', html );
+
+			var row = rows.querySelector( rowSelector + ':last-child' );
+			if ( row && config.onAdd ) {
+				config.onAdd( row );
+			}
 			refreshAddButton();
-			var last = rows.querySelector( '.ffn-social-row:last-child input[type="text"]' );
-			if ( last ) {
-				last.focus();
+
+			var focus = row && config.focusSelector ? row.querySelector( config.focusSelector ) : null;
+			if ( focus ) {
+				focus.focus();
 			}
 		} );
 
 		rows.addEventListener( 'click', function ( event ) {
-			var row = event.target.closest( '.ffn-social-row' );
+			var row = event.target.closest( rowSelector );
 			if ( ! row ) {
 				return;
 			}
 
-			if ( event.target.closest( '.ffn-social-remove' ) ) {
+			if ( event.target.closest( '.' + config.removeClass ) ) {
 				row.remove();
 				refreshAddButton();
 			} else if ( event.target.closest( '.ffn-row-up' ) && row.previousElementSibling ) {
@@ -77,9 +107,33 @@
 	}
 
 	setupRepeatable( {
+		rowsId: 'ffn-section-rows',
+		addId: 'ffn-section-add',
+		templateId: 'ffn-section-row-template',
+		rowClass: 'ffn-section-row',
+		removeClass: 'ffn-section-remove',
+		focusSelector: '.ffn-section-page',
+		onAdd: function ( row ) {
+			var select = row.querySelector( '.ffn-section-page' );
+			if ( select ) syncSectionRow( select );
+		}
+	} );
+
+	// Retargeting a row updates its placeholders immediately.
+	document.addEventListener( 'change', function ( event ) {
+		var select = event.target.closest( '.ffn-section-page' );
+		if ( select ) {
+			syncSectionRow( select );
+		}
+	} );
+
+	setupRepeatable( {
 		rowsId: 'ffn-social-rows',
 		addId: 'ffn-social-add',
 		templateId: 'ffn-social-row-template',
+		rowClass: 'ffn-social-row',
+		removeClass: 'ffn-social-remove',
+		focusSelector: 'input[type="text"]',
 		max: 6
 	} );
 }() );

@@ -153,6 +153,54 @@ function ffn_render_settings_general(): void {
 }
 
 /**
+ * Render one editable homepage section row.
+ *
+ * @param int|string            $index    Row index, or the INDEX placeholder for the template.
+ * @param WP_Post|null          $selected Page currently shown in the row.
+ * @param WP_Post[]             $choices  Pages available as targets.
+ * @param array<string, string> $override Stored label/text override.
+ * @return void
+ */
+function ffn_render_section_row( $index, ?WP_Post $selected, array $choices, array $override ): void {
+	$index = (string) $index;
+	?>
+	<tr class="ffn-section-row">
+		<th scope="row">
+			<select class="ffn-section-page" name="section_page[<?php echo esc_attr( $index ); ?>]">
+				<?php foreach ( $choices as $ffn_choice ) : ?>
+					<option value="<?php echo (int) $ffn_choice->ID; ?>"
+						data-title="<?php echo esc_attr( get_the_title( $ffn_choice ) ); ?>"
+						data-excerpt="<?php echo esc_attr( wp_trim_words( wp_strip_all_tags( $ffn_choice->post_content ), 7, '…' ) ); ?>"
+						<?php selected( $selected ? $selected->ID : 0, $ffn_choice->ID ); ?>>
+						<?php echo esc_html( get_the_title( $ffn_choice ) ); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
+			<div class="ffn-row-move">
+				<button type="button" class="button ffn-row-up" aria-label="<?php esc_attr_e( 'Move up', 'fetchfolio-next' ); ?>">↑</button>
+				<button type="button" class="button ffn-row-down" aria-label="<?php esc_attr_e( 'Move down', 'fetchfolio-next' ); ?>">↓</button>
+				<button type="button" class="button-link button-link-delete ffn-section-remove"><?php esc_html_e( 'Remove', 'fetchfolio-next' ); ?></button>
+			</div>
+		</th>
+		<td>
+			<label class="ffn-nav-field">
+				<span><?php esc_html_e( 'Label', 'fetchfolio-next' ); ?></span>
+				<input type="text" class="ffn-section-label" name="nav_label[<?php echo esc_attr( $index ); ?>]"
+					value="<?php echo esc_attr( (string) ( $override['label'] ?? '' ) ); ?>"
+					placeholder="<?php echo esc_attr( $selected ? get_the_title( $selected ) : '' ); ?>">
+			</label>
+			<label class="ffn-nav-field">
+				<span><?php esc_html_e( 'Text', 'fetchfolio-next' ); ?></span>
+				<input type="text" class="regular-text ffn-section-value" name="nav_value[<?php echo esc_attr( $index ); ?>]"
+					value="<?php echo esc_attr( (string) ( $override['value'] ?? '' ) ); ?>"
+					placeholder="<?php echo esc_attr( $selected ? wp_trim_words( wp_strip_all_tags( $selected->post_content ), 7, '…' ) : '' ); ?>">
+			</label>
+		</td>
+	</tr>
+	<?php
+}
+
+/**
  * Render the Homepage tab form: section rows and the blog row.
  *
  * @return void
@@ -161,48 +209,49 @@ function ffn_render_settings_homepage(): void {
 	$strings = ffn_get_option( 'strings' );
 	$strings = is_array( $strings ) ? $strings : array();
 	$nav     = is_array( $strings['nav'] ?? null ) ? $strings['nav'] : array();
-	$items   = ffn_home_nav_items();
-	$blog_id = (int) get_option( 'page_for_posts' );
+	$rows    = ffn_home_section_page_ids();
+	$front   = (int) get_option( 'page_on_front' );
+
+	$choices = array();
+	foreach ( get_pages( array( 'sort_column' => 'menu_order,post_title' ) ) as $ffn_page ) {
+		if ( (int) $ffn_page->ID !== $front ) {
+			$choices[] = $ffn_page;
+		}
+	}
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_save_settings">
 		<?php wp_nonce_field( 'ffn_save_settings' ); ?>
 		<input type="hidden" name="ffn_tab" value="homepage">
+		<input type="hidden" name="section_rows_present" value="1">
 
 		<h2><?php esc_html_e( 'Section rows', 'fetchfolio-next' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'Every row of the homepage list: the label before the colon and the text after it. Leave a field empty to use the automatic text shown as a placeholder.', 'fetchfolio-next' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Every row of the homepage list: which page it links to, its order, and the label before the colon and the text after it. Use the arrows to reorder rows and Remove to hide one. Leave a text field empty to use the automatic text shown as a placeholder.', 'fetchfolio-next' ); ?></p>
 
-		<table class="form-table ffn-nav-table" role="presentation"><tbody>
-			<?php foreach ( $items as $ffn_item ) : ?>
-				<?php if ( $blog_id && (int) $ffn_item['page']->ID === $blog_id ) : ?>
-					<?php continue; ?>
-				<?php endif; ?>
-				<?php
-				$ffn_key      = 'page-' . (int) $ffn_item['page']->ID;
-				$ffn_override = is_array( $nav[ $ffn_key ] ?? null ) ? $nav[ $ffn_key ] : array();
-				$ffn_auto     = wp_trim_words( wp_strip_all_tags( $ffn_item['page']->post_content ), 7, '…' );
-				?>
-				<tr>
-					<th scope="row"><?php echo esc_html( get_the_title( $ffn_item['page'] ) ); ?></th>
-					<td>
-						<label class="ffn-nav-field">
-							<span><?php esc_html_e( 'Label', 'fetchfolio-next' ); ?></span>
-							<input type="text" name="nav_label[<?php echo esc_attr( $ffn_key ); ?>]"
-								value="<?php echo esc_attr( (string) ( $ffn_override['label'] ?? '' ) ); ?>"
-								placeholder="<?php echo esc_attr( get_the_title( $ffn_item['page'] ) ); ?>">
-						</label>
-						<label class="ffn-nav-field">
-							<span><?php esc_html_e( 'Text', 'fetchfolio-next' ); ?></span>
-							<input type="text" class="regular-text" name="nav_value[<?php echo esc_attr( $ffn_key ); ?>]"
-								value="<?php echo esc_attr( (string) ( $ffn_override['value'] ?? '' ) ); ?>"
-								placeholder="<?php echo esc_attr( $ffn_auto ); ?>">
-						</label>
-					</td>
-				</tr>
-			<?php endforeach; ?>
+		<table class="form-table ffn-nav-table" role="presentation"><tbody id="ffn-section-rows">
+			<?php
+			$ffn_index = 0;
+			foreach ( $rows as $ffn_id ) {
+				$ffn_page = get_post( $ffn_id );
+				if ( ! $ffn_page instanceof WP_Post || 'page' !== $ffn_page->post_type || (int) $ffn_id === $front ) {
+					continue;
+				}
+				$ffn_override = is_array( $nav[ 'page-' . $ffn_id ] ?? null ) ? $nav[ 'page-' . $ffn_id ] : array();
+				ffn_render_section_row( $ffn_index, $ffn_page, $choices, $ffn_override );
+				$ffn_index++;
+			}
+			?>
 		</tbody></table>
 
+		<?php if ( array() !== $choices ) : ?>
+			<p><button type="button" class="button" id="ffn-section-add"><?php esc_html_e( 'Add row', 'fetchfolio-next' ); ?></button></p>
+			<template id="ffn-section-row-template">
+				<?php ffn_render_section_row( 'INDEX', null, $choices, array() ); ?>
+			</template>
+		<?php endif; ?>
+
 		<h2><?php esc_html_e( 'Blog row', 'fetchfolio-next' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Texts for the row that points to the posts page, wherever it sits in the list.', 'fetchfolio-next' ); ?></p>
 		<table class="form-table" role="presentation"><tbody>
 			<tr>
 				<th scope="row"><label for="ffn_blog_label"><?php esc_html_e( 'Label', 'fetchfolio-next' ); ?></label></th>
@@ -638,10 +687,13 @@ function ffn_save_general_settings( array $input ): void {
 }
 
 /**
- * Save the Homepage tab: per-page row overrides and the blog row texts.
+ * Save the Homepage tab: section row order and targets, row overrides,
+ * and the blog row texts.
  *
- * Empty fields mean "use the automatic text", so they are not stored.
- * Only keys shaped like `page-<id>` are accepted.
+ * Rows are stored as an ordered list of page IDs in
+ * `ffn_strings['rows']`; label/text overrides stay keyed by page ID in
+ * `ffn_strings['nav']`. Empty override fields mean "use the automatic
+ * text", so they are not stored. Only published pages are accepted.
  *
  * @param array<string, mixed> $input Unslashed request data.
  * @return void
@@ -650,26 +702,35 @@ function ffn_save_homepage_settings( array $input ): void {
 	$strings = ffn_get_option( 'strings' );
 	$strings = is_array( $strings ) ? $strings : array();
 
-	$labels = is_array( $input['nav_label'] ?? null ) ? $input['nav_label'] : array();
-	$values = is_array( $input['nav_value'] ?? null ) ? $input['nav_value'] : array();
+	if ( isset( $input['section_rows_present'] ) ) {
+		$posted = is_array( $input['section_page'] ?? null ) ? $input['section_page'] : array();
+		$labels = is_array( $input['nav_label'] ?? null ) ? $input['nav_label'] : array();
+		$values = is_array( $input['nav_value'] ?? null ) ? $input['nav_value'] : array();
 
-	$nav = array();
-	foreach ( $labels as $key => $raw_label ) {
-		$key = sanitize_key( (string) $key );
-		if ( ! preg_match( '/^page-\d+$/', $key ) ) {
-			continue;
+		$rows = array();
+		$nav  = array();
+		foreach ( $posted as $index => $raw_id ) {
+			$id = (int) $raw_id;
+			if ( $id <= 0 || in_array( $id, $rows, true ) ) {
+				continue;
+			}
+			if ( 'page' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) ) {
+				continue;
+			}
+			$rows[] = $id;
+
+			$label = sanitize_text_field( (string) ( $labels[ $index ] ?? '' ) );
+			$value = sanitize_text_field( (string) ( $values[ $index ] ?? '' ) );
+			if ( '' !== $label || '' !== $value ) {
+				$nav[ 'page-' . $id ] = array(
+					'label' => $label,
+					'value' => $value,
+				);
+			}
 		}
-		$label = sanitize_text_field( (string) $raw_label );
-		$value = sanitize_text_field( (string) ( $values[ $key ] ?? '' ) );
-		if ( '' === $label && '' === $value ) {
-			continue;
-		}
-		$nav[ $key ] = array(
-			'label' => $label,
-			'value' => $value,
-		);
+		$strings['rows'] = $rows;
+		$strings['nav']  = $nav;
 	}
-	$strings['nav'] = $nav;
 
 	$strings['blog_label']       = sanitize_text_field( (string) ( $input['blog_label'] ?? '' ) );
 	$strings['blog_description'] = sanitize_text_field( (string) ( $input['blog_description'] ?? '' ) );

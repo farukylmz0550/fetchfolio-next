@@ -89,20 +89,32 @@ function ffn_social_links(): array {
 }
 
 /**
- * Homepage section rows: published pages (menu order) plus the blog page.
+ * Homepage section rows: ordered page IDs.
  *
- * Used by front-page.php for the nav rows and by the Markdown homepage
- * output so both always list the same sections.
+ * Stored in `ffn_strings['rows']` once the user edits the list (order and
+ * target pages). Without a stored list the automatic set is used:
+ * published pages in menu order, minus the front page, the blog page and
+ * the privacy policy, with the blog page appended last.
  *
- * @return array<int, array{title: string, excerpt: string, page: WP_Post}>
+ * @return int[]
  */
-function ffn_home_nav_items(): array {
-	$items = array();
-
+function ffn_home_section_page_ids(): array {
 	$strings = ffn_get_option( 'strings' );
 	$strings = is_array( $strings ) ? $strings : array();
-	$nav     = is_array( $strings['nav'] ?? null ) ? $strings['nav'] : array();
+	$rows    = is_array( $strings['rows'] ?? null ) ? $strings['rows'] : null;
 
+	if ( is_array( $rows ) ) {
+		$ids = array();
+		foreach ( $rows as $row ) {
+			$id = (int) $row;
+			if ( $id > 0 && ! in_array( $id, $ids, true ) ) {
+				$ids[] = $id;
+			}
+		}
+		return $ids;
+	}
+
+	$ids   = array();
 	$pages = get_pages(
 		array(
 			'sort_column' => 'menu_order,post_title',
@@ -116,28 +128,62 @@ function ffn_home_nav_items(): array {
 		if ( 'privacy-policy' === $page->post_name ) {
 			continue;
 		}
-		$override = is_array( $nav[ 'page-' . $page->ID ] ?? null ) ? $nav[ 'page-' . $page->ID ] : array();
-		$label    = (string) ( $override['label'] ?? '' );
-		$value    = (string) ( $override['value'] ?? '' );
-		$items[]  = array(
-			'title'   => '' !== $label ? $label : get_the_title( $page ),
-			'excerpt' => '' !== $value ? $value : wp_trim_words( wp_strip_all_tags( $page->post_content ), 7, '…' ),
-			'page'    => $page,
-		);
+		$ids[] = (int) $page->ID;
 	}
 
 	$posts_page_id = (int) get_option( 'page_for_posts' );
-	if ( $posts_page_id ) {
-		$posts_page = get_post( $posts_page_id );
-		if ( $posts_page ) {
+	if ( $posts_page_id && get_post( $posts_page_id ) ) {
+		$ids[] = $posts_page_id;
+	}
+
+	return $ids;
+}
+
+/**
+ * Homepage section rows with their final titles and texts.
+ *
+ * Used by front-page.php for the nav rows and by the Markdown homepage
+ * output so both always list the same sections in the same order.
+ *
+ * @return array<int, array{title: string, excerpt: string, page: WP_Post}>
+ */
+function ffn_home_nav_items(): array {
+	$strings = ffn_get_option( 'strings' );
+	$strings = is_array( $strings ) ? $strings : array();
+	$nav     = is_array( $strings['nav'] ?? null ) ? $strings['nav'] : array();
+
+	$posts_page_id = (int) get_option( 'page_for_posts' );
+	$front_page_id = (int) get_option( 'page_on_front' );
+	$items         = array();
+
+	foreach ( ffn_home_section_page_ids() as $page_id ) {
+		$page = get_post( $page_id );
+		if ( ! $page instanceof WP_Post || 'page' !== $page->post_type || 'publish' !== $page->post_status ) {
+			continue;
+		}
+		if ( $page_id === $front_page_id ) {
+			continue;
+		}
+
+		$override = is_array( $nav[ 'page-' . $page_id ] ?? null ) ? $nav[ 'page-' . $page_id ] : array();
+		$label    = (string) ( $override['label'] ?? '' );
+		$value    = (string) ( $override['value'] ?? '' );
+
+		if ( $page_id === $posts_page_id ) {
 			$blog_label = (string) ( $strings['blog_label'] ?? '' );
 			$blog_desc  = (string) ( $strings['blog_description'] ?? '' );
-			$items[]    = array(
-				'title'   => '' !== $blog_label ? $blog_label : __( 'Blog', 'fetchfolio-next' ),
-				'excerpt' => '' !== $blog_desc ? $blog_desc : __( 'Notes, guides & updates', 'fetchfolio-next' ),
-				'page'    => $posts_page,
-			);
+			$title      = '' !== $blog_label ? $blog_label : ( '' !== $label ? $label : __( 'Blog', 'fetchfolio-next' ) );
+			$excerpt    = '' !== $blog_desc ? $blog_desc : ( '' !== $value ? $value : __( 'Notes, guides & updates', 'fetchfolio-next' ) );
+		} else {
+			$title   = '' !== $label ? $label : get_the_title( $page );
+			$excerpt = '' !== $value ? $value : wp_trim_words( wp_strip_all_tags( $page->post_content ), 7, '…' );
 		}
+
+		$items[] = array(
+			'title'   => $title,
+			'excerpt' => $excerpt,
+			'page'    => $page,
+		);
 	}
 
 	return $items;

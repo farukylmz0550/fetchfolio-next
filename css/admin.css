@@ -84,16 +84,30 @@ Only loaded on Appearance -> FetchFolio Next.
 }
 
 /* Move up/down buttons shared by the repeatable rows */
-.ffn-social-row .ffn-row-move {
+.ffn-row-move {
 	display: inline-flex;
+	align-items: center;
 	gap: 4px;
 	padding-bottom: 4px;
 }
 
-.ffn-social-row .ffn-row-move .button {
+.ffn-row-move .button {
 	min-width: 32px;
 	padding: 0 8px;
 	text-align: center;
+}
+
+/* Homepage tab: section row editor */
+.ffn-section-row select {
+	max-width: 220px;
+}
+
+.ffn-section-row .ffn-row-move {
+	padding-top: 6px;
+}
+
+.ffn-section-row .ffn-section-remove {
+	margin-left: 8px;
 }
 
 /* Homepage tab: one label/text pair per section row */

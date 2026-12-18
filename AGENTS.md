@@ -175,9 +175,12 @@ No GitHub Actions workflows (`.github/workflows/` must not exist). Testing is pe
   changes.
 - **Every homepage nav row text is user-editable** (user decision): the
   section labels (page titles), the value texts, and the Blog row's label
-  and description must all be editable in the settings GUI. The Blog label
-  and description are stored in `ffn_strings`, never hardcoded — spec §4.1
-  ("All homepage content must be customizable").
+  and description must all be editable in the settings GUI. Rows can also
+  be reordered, retargeted to another page, added and removed; the saved
+  order is a list of page IDs in `ffn_strings['rows']` (no stored list =
+  the automatic page list). The Blog label and description are stored in
+  `ffn_strings`, never hardcoded — spec §4.1 ("All homepage content must
+  be customizable").
 - **Social links start empty and are GUI-only** (user decision): the
   homepage shows nothing until the user adds links through the Social
   Links settings tab — no placeholder rows ship with the theme. Both the
