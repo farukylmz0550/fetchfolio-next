@@ -7,7 +7,7 @@ It preserves the design philosophy, user experience, and functionality of the or
 - **Repository:** `fetchfolio-next`
 - **Project type:** WordPress Theme
 - **License:** GPL-3.0
-- **Target version:** 1.2.0
+- **Target version:** 1.3.0
 
 ## Design Principles
 

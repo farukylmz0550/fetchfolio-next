@@ -5,7 +5,7 @@
 **Repository:** `fetchfolio-next`  
 **Project Type:** WordPress Theme  
 **License:** GPL-3.0  
-**Target Version:** 1.2.0
+**Target Version:** 1.3.0
 
 ---
 
