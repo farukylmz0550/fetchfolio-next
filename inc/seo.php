@@ -13,20 +13,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Output a meta description for the current view.
+ * Description for the current view, derived from real content only.
  *
- * Derived from real content: the post excerpt (or a trimmed opening of
- * the content), the homepage introduction, or the site tagline. Nothing
- * is invented; when no source exists, no tag is printed.
- *
- * @return void
+ * @return string Plain text, or an empty string when no source exists.
  */
-function ffn_meta_description(): void {
-	if ( is_404() ) {
-		return;
-	}
-
+function ffn_current_description(): string {
 	$description = '';
+
 	if ( get_query_var( 'ffn_license' ) ) {
 		$description = __( 'GNU GPL v3.0 license and third-party attributions for FetchFolio Next.', 'fetchfolio-next' );
 	} elseif ( is_front_page() ) {
@@ -47,7 +40,45 @@ function ffn_meta_description(): void {
 		$description = ffn_plain_text( (string) get_bloginfo( 'description' ) );
 	}
 
-	$description = ffn_plain_text( $description );
+	return ffn_plain_text( $description );
+}
+
+/**
+ * Canonical URL of the current view.
+ *
+ * @return string
+ */
+function ffn_current_url(): string {
+	if ( get_query_var( 'ffn_license' ) ) {
+		return home_url( '/licenses/' );
+	}
+	if ( is_front_page() ) {
+		return ffn_home_url();
+	}
+	if ( is_singular() ) {
+		$post = get_queried_object();
+		if ( $post instanceof WP_Post ) {
+			return (string) get_permalink( $post );
+		}
+	}
+	return (string) get_pagenum_link( max( 1, (int) get_query_var( 'paged' ) ) );
+}
+
+/**
+ * Output a meta description for the current view.
+ *
+ * Derived from real content: the post excerpt (or a trimmed opening of
+ * the content), the homepage introduction, or the site tagline. Nothing
+ * is invented; when no source exists, no tag is printed.
+ *
+ * @return void
+ */
+function ffn_meta_description(): void {
+	if ( is_404() ) {
+		return;
+	}
+
+	$description = ffn_current_description();
 	if ( '' === $description ) {
 		return;
 	}
@@ -140,68 +171,3 @@ function ffn_structured_data(): void {
 	);
 }
 add_action( 'wp_head', 'ffn_structured_data', 2 );
-
-/**
- * Humanize an attachment filename into alt text.
- *
- * Splits on separators, drops numeric-only fragments, and requires at
- * least one word of four or more letters — otherwise the filename is
- * treated as meaningless (IMG_0042, DSCN1234) and nothing is generated.
- *
- * @param string $filename File name without extension.
- * @return string Alt text, or an empty string when meaningless.
- */
-function ffn_image_alt_from_filename( string $filename ): string {
-	$stem  = rawurldecode( $filename );
-	$stem  = (string) preg_replace( '/[-_+.]+/', ' ', $stem );
-	$words = preg_split( '/\s+/', trim( $stem ) );
-	if ( ! is_array( $words ) ) {
-		return '';
-	}
-
-	$kept       = array();
-	$meaningful = false;
-	foreach ( $words as $word ) {
-		$word = trim( (string) preg_replace( '/\d+$/', '', $word ) );
-		if ( '' === $word ) {
-			continue;
-		}
-		$kept[] = $word;
-		if ( preg_match( '/\p{L}{4,}/u', $word ) ) {
-			$meaningful = true;
-		}
-	}
-
-	if ( ! $meaningful ) {
-		return '';
-	}
-	return ffn_plain_text( implode( ' ', $kept ) );
-}
-
-/**
- * Give freshly uploaded images alt text derived from their filename.
- *
- * Runs once, at upload: user-defined alt text (including a deliberately
- * empty one) is never touched afterwards, and this default is a plain
- * filename transformation — it is not image understanding.
- *
- * @param int $post_id Attachment ID.
- * @return void
- */
-function ffn_default_image_alt( int $post_id ): void {
-	if ( 'attachment' !== get_post_type( $post_id ) ) {
-		return;
-	}
-	if ( '' !== trim( (string) get_post_meta( $post_id, '_wp_attachment_image_alt', true ) ) ) {
-		return;
-	}
-
-	$file   = get_attached_file( $post_id );
-	$stem   = $file ? (string) pathinfo( $file, PATHINFO_FILENAME ) : '';
-	$alt    = ffn_image_alt_from_filename( $stem );
-	if ( '' === $alt ) {
-		$alt = __( 'Image', 'fetchfolio-next' );
-	}
-	update_post_meta( $post_id, '_wp_attachment_image_alt', $alt );
-}
-add_action( 'add_attachment', 'ffn_default_image_alt' );
