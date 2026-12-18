@@ -19,6 +19,7 @@ $fetchfolio_next_modules = array(
 	'/inc/assets.php',
 	'/inc/template-tags.php',
 	'/inc/ascii-colors.php',
+	'/inc/color-profiles.php',
 	'/inc/colors.php',
 	'/inc/typography.php',
 	'/inc/rewrite.php',

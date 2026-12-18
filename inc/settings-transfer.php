@@ -198,6 +198,9 @@ function ffn_import_group( string $group, $value ) {
 		case 'ansi':
 			return ffn_normalize_ansi_colors( $value, $default );
 
+		case 'profiles':
+			return ffn_sanitize_color_profiles( $value );
+
 		case 'typography':
 			return ffn_normalize_typography( is_array( $value ) ? $value : array(), $default );
 

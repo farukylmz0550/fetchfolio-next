@@ -48,6 +48,7 @@ function ffn_option_defaults(): array {
 			'preset' => 'terminal',
 			'dark'   => array(),
 		),
+		'profiles' => array(),
 		'ansi' => array(
 			'black'   => '#0c0c0d',
 			'red'     => '#ef4444',

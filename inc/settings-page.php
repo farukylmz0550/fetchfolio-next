@@ -484,6 +484,33 @@ function ffn_render_settings_colors(): void {
 		<h2><?php esc_html_e( 'Colors', 'fetchfolio-next' ); ?></h2>
 		<?php ffn_render_color_fields( ffn_color_palette() ); ?>
 
+		<h2><?php esc_html_e( 'Color profiles', 'fetchfolio-next' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Save the colors above under a name, then apply or delete them later. Applying a profile switches the palette to Custom.', 'fetchfolio-next' ); ?></p>
+		<?php $ffn_profiles = ffn_color_profiles(); ?>
+		<table class="form-table" role="presentation"><tbody>
+			<tr>
+				<th scope="row"><label for="ffn_profile_name"><?php esc_html_e( 'Profile name', 'fetchfolio-next' ); ?></label></th>
+				<td>
+					<input class="regular-text" type="text" id="ffn_profile_name" name="profile_name" maxlength="60">
+					<button type="submit" class="button" name="profile_action" value="save"><?php esc_html_e( 'Save current colors as a profile', 'fetchfolio-next' ); ?></button>
+				</td>
+			</tr>
+			<?php if ( array() !== $ffn_profiles ) : ?>
+				<tr>
+					<th scope="row"><label for="ffn_profile_id"><?php esc_html_e( 'Saved profiles', 'fetchfolio-next' ); ?></label></th>
+					<td>
+						<select id="ffn_profile_id" name="profile_id">
+							<?php foreach ( array_keys( $ffn_profiles ) as $ffn_name ) : ?>
+								<option value="<?php echo esc_attr( $ffn_name ); ?>"><?php echo esc_html( $ffn_name ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<button type="submit" class="button" name="profile_action" value="apply"><?php esc_html_e( 'Apply', 'fetchfolio-next' ); ?></button>
+						<button type="submit" class="button button-link-delete" name="profile_action" value="delete"><?php esc_html_e( 'Delete', 'fetchfolio-next' ); ?></button>
+					</td>
+				</tr>
+			<?php endif; ?>
+		</tbody></table>
+
 		<?php ffn_settings_submit_buttons(); ?>
 	</form>
 	<?php
@@ -627,7 +654,7 @@ function ffn_render_settings_typography(): void {
 function ffn_render_settings_io(): void {
 	?>
 	<h2><?php esc_html_e( 'Export', 'fetchfolio-next' ); ?></h2>
-	<p class="description"><?php esc_html_e( 'Download every theme setting as one JSON file: colors, ANSI colors, typography, homepage texts, ASCII Art, social links and layout.', 'fetchfolio-next' ); ?></p>
+	<p class="description"><?php esc_html_e( 'Download every theme setting as one JSON file: colors, color profiles, ANSI colors, typography, homepage texts, ASCII Art, social links and layout.', 'fetchfolio-next' ); ?></p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_export_settings">
 		<?php wp_nonce_field( 'ffn_export_settings' ); ?>
@@ -1049,6 +1076,14 @@ function ffn_save_ascii_settings( array $input ): void {
  * @return void
  */
 function ffn_save_colors_settings( array $input ): void {
+	$action = sanitize_key( (string) ( $input['profile_action'] ?? '' ) );
+
+	// Deleting a profile must not change the current palette.
+	if ( 'delete' === $action ) {
+		ffn_color_profiles_delete( sanitize_text_field( (string) ( $input['profile_id'] ?? '' ) ) );
+		return;
+	}
+
 	$colors  = ffn_get_option( 'colors' );
 	$current = is_array( $colors ) ? sanitize_key( (string) ( $colors['preset'] ?? 'terminal' ) ) : 'terminal';
 	$posted  = sanitize_key( (string) ( $input['color_preset'] ?? 'custom' ) );
@@ -1058,6 +1093,16 @@ function ffn_save_colors_settings( array $input ): void {
 	}
 
 	$palette = ffn_sanitize_palette( $input['colors'] ?? array() );
+
+	// Applying a profile replaces the posted colors and forces Custom.
+	if ( 'apply' === $action ) {
+		$profiles = ffn_color_profiles();
+		$id       = sanitize_text_field( (string) ( $input['profile_id'] ?? '' ) );
+		if ( isset( $profiles[ $id ] ) ) {
+			$palette = $profiles[ $id ];
+			$posted  = 'custom';
+		}
+	}
 
 	if ( $posted !== $current && isset( $presets[ $posted ] ) ) {
 		// The user switched preset: adopt it as-is.
@@ -1077,6 +1122,11 @@ function ffn_save_colors_settings( array $input ): void {
 			'dark'   => $palette,
 		)
 	);
+
+	// Saving a profile stores the palette that was just saved.
+	if ( 'save' === $action ) {
+		ffn_color_profiles_save( (string) ( $input['profile_name'] ?? '' ), $palette );
+	}
 }
 
 /**

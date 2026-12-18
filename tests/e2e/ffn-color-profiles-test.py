@@ -46,6 +46,22 @@ def option_set(name, value):
     wp("option", "update", name, value, "--format=json")
 
 
+def multipart(fields, files):
+    boundary = "----ffnboundary7d1"
+    body = b""
+    for key, value in fields.items():
+        body += (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'
+        ).encode()
+    for key, (filename, content, ctype) in files.items():
+        body += (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"; filename="{filename}"\r\n'
+            f"Content-Type: {ctype}\r\n\r\n"
+        ).encode() + content + b"\r\n"
+    body += f"--{boundary}--\r\n".encode()
+    return body, f"multipart/form-data; boundary={boundary}"
+
+
 def main():
     previous_colors = option_get("ffn_colors")
     previous_profiles = option_get("ffn_profiles")
@@ -75,7 +91,8 @@ def main():
         )).read()
 
     def profiles():
-        return json.loads(option_get("ffn_profiles") or "{}")
+        data = json.loads(option_get("ffn_profiles") or "{}")
+        return data if isinstance(data, dict) else {}
 
     try:
         # 1. UI.
@@ -100,6 +117,25 @@ def main():
         # 3. It appears in the select.
         page = colors_tab()
         check("saved profile listed", '<option value="Ocean"' in page)
+
+        # 3b. Profiles travel with the settings export/import.
+        io_page = opener.open(BASE + "/wp-admin/themes.php?page=fetchfolio-next&tab=io").read().decode()
+        nonces = re.findall(r'name="_wpnonce" value="([^"]+)"', io_page)
+        exported = opener.open(urllib.request.Request(
+            BASE + "/wp-admin/admin-post.php",
+            data=urllib.parse.urlencode({"action": "ffn_export_settings", "_wpnonce": nonces[0]}).encode(),
+        )).read()
+        check("export includes color profiles", json.loads(exported).get("profiles", {}).get("Ocean", {}).get("bg") == "#112233")
+
+        wp("option", "delete", "ffn_profiles")
+        body, ctype = multipart(
+            {"action": "ffn_save_settings", "ffn_tab": "io", "_wpnonce": nonces[1]},
+            {"ffn_import": ("settings.json", exported, "application/json")},
+        )
+        opener.open(urllib.request.Request(
+            BASE + "/wp-admin/admin-post.php", data=body, headers={"Content-Type": ctype},
+        )).read()
+        check("import restores color profiles", profiles().get("Ocean", {}).get("bg") == "#112233", str(profiles().keys()))
 
         # 4. A normal save leaves the profile alone.
         post({"color_preset": "custom", "colors[bg]": "#445566"})

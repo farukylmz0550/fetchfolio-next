@@ -63,6 +63,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `template-tags.php` — presentation helpers (terminal path, social labels, ASCII render, homepage nav items, blog list layout, plain-text helpers)
 - `ascii-colors.php` — `{color}` markers in ASCII Art converted to ANSI escapes (unknown markers stay literal)
 - `colors.php` — color presets, effective palette resolution, and the CSS custom properties printed in `wp_head`
+- `color-profiles.php` — named user color profiles (save, apply, delete) and validation for import
 - `typography.php` — local font stacks, validated typography settings, and their CSS custom properties
 - `rewrite.php` — all theme rewrite rules (`/blog/<slug>`, `.md`, `llms.txt`, `ai.txt`, `/sitemap.xml`, `/licenses`, `security.txt`), blog permalinks, `/home` canonical and root redirect, search-to-404 blocking
 - `comments.php` — comment feature disabled site-wide (comments, pings, comment feeds, comment REST routes)
@@ -150,9 +151,9 @@ End-to-end scripts live in `tests/e2e/` and run against the local Docker WordPre
 - **Blog URLs are `/blog/<slug>`** (spec table), deliberately diverging from
   the original theme's `/blogs/<slug>`.
 - **Storage is multiple `wp_options` rows** with the `ffn_` prefix — one row
-  per settings group (`ffn_identity`, `ffn_home`, `ffn_ascii`,
-  `ffn_social`, `ffn_colors`, `ffn_ansi`, `ffn_typography`, `ffn_strings`),
-  not `theme_mod`.
+  per settings group (`ffn_identity`, `ffn_home`, `ffn_ascii`, `ffn_blog`,
+  `ffn_social`, `ffn_colors`, `ffn_profiles`, `ffn_ansi`, `ffn_typography`,
+  `ffn_strings`), not `theme_mod`.
 - **Homepage content is theme-managed**: `front-page.php` renders content from
   theme settings, not from a WordPress page.
 - **Settings UI is a dedicated tabbed page** under Appearance → FetchFolio
@@ -173,6 +174,10 @@ End-to-end scripts live in `tests/e2e/` and run against the local Docker WordPre
   its feature set (homepage profile rows, block alignment, profile import
   group) are gone. The homepage shows the terminal identity, section nav,
   about text, and social links.
+- **Named color profiles** (user request): the Colors tab can save the
+  current palette under a name and apply or delete it later. Profiles are
+  stored in `ffn_profiles`, validated on read and import, and included in
+  the JSON export.
 - **Dark-only appearance** (user decision): the title-bar light/dark toggle
   was removed and the site always uses the dark palette; the Colors tab
   edits that single palette.
