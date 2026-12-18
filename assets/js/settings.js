@@ -136,4 +136,42 @@
 		focusSelector: 'input[type="text"]',
 		max: 6
 	} );
+
+	/**
+	 * Mirror the appearance inputs into the live preview.
+	 */
+	function setupPreview() {
+		var preview = document.getElementById( 'ffn-preview' );
+		if ( ! preview ) {
+			return;
+		}
+
+		function set( name, value ) {
+			if ( value ) preview.style.setProperty( name, value );
+		}
+
+		document.addEventListener( 'input', function ( event ) {
+			var input = event.target;
+			if ( input.matches( 'input[type="color"]' ) ) {
+				var match = input.name.match( /^(colors|ansi)\[([^\]]+)\]$/ );
+				if ( ! match ) return;
+				set( ( match[ 1 ] === 'colors' ? '--ff-pv-' : '--ff-pv-ansi-' ) + match[ 2 ], input.value );
+			} else if ( input.id === 'ffn_font_size' ) {
+				set( '--ff-pv-size', input.value + 'px' );
+			} else if ( input.id === 'ffn_line_height' ) {
+				set( '--ff-pv-lh', input.value );
+			}
+		} );
+
+		document.addEventListener( 'change', function ( event ) {
+			var select = event.target;
+			if ( ! select.matches( 'select[name$="_font"]' ) ) return;
+			var option = select.options[ select.selectedIndex ];
+			if ( option && option.dataset.stack ) {
+				set( '--ff-pv-font', option.dataset.stack );
+			}
+		} );
+	}
+
+	setupPreview();
 }() );

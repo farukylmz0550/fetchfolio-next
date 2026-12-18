@@ -455,6 +455,8 @@ function ffn_render_settings_colors(): void {
 	if ( 'custom' !== $preset && ! isset( $presets[ $preset ] ) ) {
 		$preset = 'terminal';
 	}
+
+	ffn_render_settings_preview();
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_save_settings">
@@ -510,6 +512,8 @@ function ffn_render_settings_ansi(): void {
 		'bright-cyan'    => __( 'Bright cyan', 'fetchfolio-next' ),
 		'bright-white'   => __( 'Bright white', 'fetchfolio-next' ),
 	);
+
+	ffn_render_settings_preview();
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_save_settings">
@@ -553,6 +557,8 @@ function ffn_render_settings_typography(): void {
 		'body_font'     => __( 'Body text', 'fetchfolio-next' ),
 		'terminal_font' => __( 'Terminal and ASCII Art', 'fetchfolio-next' ),
 	);
+
+	ffn_render_settings_preview();
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_save_settings">
@@ -568,7 +574,7 @@ function ffn_render_settings_typography(): void {
 					<td>
 						<select id="ffn_<?php echo esc_attr( $ffn_key ); ?>" name="<?php echo esc_attr( $ffn_key ); ?>">
 							<?php foreach ( $stacks as $ffn_slug => $ffn_stack ) : ?>
-								<option value="<?php echo esc_attr( $ffn_slug ); ?>" <?php selected( $typography[ $ffn_key ], $ffn_slug ); ?>><?php echo esc_html( $ffn_stack['label'] ); ?></option>
+								<option value="<?php echo esc_attr( $ffn_slug ); ?>" data-stack="<?php echo esc_attr( $ffn_stack['stack'] ); ?>" <?php selected( $typography[ $ffn_key ], $ffn_slug ); ?>><?php echo esc_html( $ffn_stack['label'] ); ?></option>
 							<?php endforeach; ?>
 						</select>
 					</td>
@@ -633,6 +639,58 @@ function ffn_render_settings_io(): void {
 		<p><label><input type="checkbox" name="ffn_reset_confirm" value="1" required> <?php esc_html_e( 'I understand that all theme settings will be reset.', 'fetchfolio-next' ); ?></label></p>
 		<?php submit_button( __( 'Restore all defaults', 'fetchfolio-next' ), 'delete', 'ffn_reset', false ); ?>
 	</form>
+	<?php
+}
+
+/**
+ * Render the live preview shown on the appearance tabs.
+ *
+ * Starts from the stored settings; settings.js mirrors the color, ANSI
+ * and typography inputs into it as they change.
+ *
+ * @return void
+ */
+function ffn_render_settings_preview(): void {
+	$palette = ffn_color_palette();
+	$ansi    = ffn_ansi_palette();
+	$typo    = ffn_typography();
+	$stacks  = ffn_font_stacks();
+	$font    = $stacks[ $typo['terminal_font'] ]['stack'] ?? 'monospace';
+
+	$style = '';
+	foreach ( ffn_color_css_variables() as $key => $variable ) {
+		$style .= str_replace( '--ff-', '--ff-pv-', $variable ) . ':' . $palette[ $key ] . ';';
+	}
+	foreach ( $ansi as $key => $color ) {
+		$style .= '--ff-pv-ansi-' . $key . ':' . $color . ';';
+	}
+	$style .= '--ff-pv-font:' . $font . ';';
+	$style .= '--ff-pv-size:' . (float) $typo['font_size'] . 'px;';
+	$style .= '--ff-pv-lh:' . (float) $typo['line_height'] . ';';
+	?>
+	<div class="ffn-preview" id="ffn-preview" aria-hidden="true" style="<?php echo esc_attr( $style ); ?>">
+		<div class="ffn-pv-bar">
+			<span class="ffn-pv-dot ffn-pv-dot-red"></span>
+			<span class="ffn-pv-dot ffn-pv-dot-yellow"></span>
+			<span class="ffn-pv-dot ffn-pv-dot-green"></span>
+			<span class="ffn-pv-bar-title">fetch@folio:~</span>
+		</div>
+		<div class="ffn-pv-body">
+			<div class="ffn-pv-prompt"><span class="ffn-pv-accent">$</span> neofetch</div>
+			<div class="ffn-pv-title">fetch@folio</div>
+			<div class="ffn-pv-sep">---------------------</div>
+			<div><span class="ffn-pv-key">shell:</span> <span class="ffn-pv-value">bash</span></div>
+			<div><span class="ffn-pv-key">theme:</span> <span class="ffn-pv-value">terminal</span></div>
+			<div><span class="ffn-pv-key">muted:</span> <span class="ffn-pv-muted">comment</span></div>
+			<div><span class="ffn-pv-warm">about:</span> <span class="ffn-pv-soft">Live preview</span></div>
+			<div class="ffn-pv-ansi">
+				<?php foreach ( array_keys( $ansi ) as $ffn_key ) : ?>
+					<span style="color:var(--ff-pv-ansi-<?php echo esc_attr( $ffn_key ); ?>)">●</span>
+				<?php endforeach; ?>
+			</div>
+			<div><span class="ffn-pv-link">read more &gt;</span> <span class="ffn-pv-error">error</span></div>
+		</div>
+	</div>
 	<?php
 }
 

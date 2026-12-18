@@ -110,6 +110,113 @@ Only loaded on Appearance -> FetchFolio Next.
 	margin-left: 8px;
 }
 
+/* Live preview on the appearance tabs */
+.ffn-preview {
+	width: 460px;
+	max-width: 100%;
+	margin: 16px 0 22px;
+	border: 1px solid var(--ff-pv-border, #333333);
+	border-radius: 8px;
+	background: var(--ff-pv-bg, #0c0c0d);
+	color: var(--ff-pv-text, #e6e6e6);
+	font-family: var(--ff-pv-font, monospace);
+	font-size: var(--ff-pv-size, 14px);
+	line-height: var(--ff-pv-lh, 1.8);
+	overflow: hidden;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+	pointer-events: none;
+}
+
+.ffn-pv-bar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 10px;
+	background: var(--ff-pv-bar, #1e293b);
+	border-bottom: 1px solid var(--ff-pv-border, #333333);
+}
+
+.ffn-pv-dot {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+}
+
+.ffn-pv-dot-red {
+	background: #ef4444;
+}
+
+.ffn-pv-dot-yellow {
+	background: #eab308;
+}
+
+.ffn-pv-dot-green {
+	background: #22c55e;
+}
+
+.ffn-pv-bar-title {
+	margin-left: 6px;
+	font-size: 11px;
+	color: var(--ff-pv-muted, #64748b);
+}
+
+.ffn-pv-body {
+	padding: 12px 14px;
+}
+
+.ffn-pv-prompt {
+	margin-bottom: 6px;
+}
+
+.ffn-pv-accent {
+	color: var(--ff-pv-accent, #38bdf8);
+}
+
+.ffn-pv-title {
+	font-weight: 700;
+}
+
+.ffn-pv-sep {
+	margin-bottom: 4px;
+	color: var(--ff-pv-border, #333333);
+}
+
+.ffn-pv-key {
+	color: var(--ff-pv-accent, #38bdf8);
+}
+
+.ffn-pv-value {
+	color: var(--ff-pv-soft, #cbd5e1);
+}
+
+.ffn-pv-muted {
+	color: var(--ff-pv-muted, #64748b);
+}
+
+.ffn-pv-warm {
+	color: var(--ff-pv-warm, #facc15);
+}
+
+.ffn-pv-soft {
+	color: var(--ff-pv-soft, #cbd5e1);
+}
+
+.ffn-pv-ansi {
+	display: flex;
+	gap: 6px;
+	margin: 8px 0 4px;
+	font-size: 12px;
+}
+
+.ffn-pv-link {
+	color: var(--ff-pv-link, #38bdf8);
+	text-decoration: underline;
+}
+
+.ffn-pv-error {
+	color: var(--ff-pv-error, #ef4444);
+}
+
 /* Homepage tab: one label/text pair per section row */
 .ffn-nav-field {
 	display: flex;
