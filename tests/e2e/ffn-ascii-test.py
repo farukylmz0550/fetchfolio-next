@@ -109,6 +109,15 @@ def main():
             fields["ascii_reset"] = "1"
         post(fields)
 
+    def save_ansi(fields):
+        page = admin("ascii")
+        nonce = re.search(r'name="_wpnonce" value="([^"]+)"', page).group(1)
+        fields = dict(fields, action="ffn_save_settings", ffn_tab="ansi", _wpnonce=nonce)
+        opener.open(urllib.request.Request(
+            BASE + "/wp-admin/admin-post.php",
+            data=urllib.parse.urlencode(fields).encode(),
+        )).read()
+
     def render(text):
         save_ascii(text)
         return home()
@@ -123,6 +132,8 @@ def main():
         check("toolbar is in the ASCII form", 'id="ffn-ascii-colors"' in page and page.find('id="ffn-ascii-colors"') < page.find('name="ascii"'))
         check("description mentions the marker syntax", "{red}" in page)
         check("reset swatch is labelled", re.search(r'data-color=""[^>]*title="[^"]+"', page) is not None)
+        check("ANSI palette editor lives on the ASCII tab", 'name="ansi[red]"' in page)
+        check("ANSI Colors is no longer a separate tab", "tab=ansi" not in page)
 
         # B. Storage.
         marker_text = "{red}A{/}\n\\o/ {bright-blue}B"
@@ -222,8 +233,14 @@ def main():
             BASE + "/wp-admin/admin-post.php", data=body, headers={"Content-Type": ctype},
         )).read()
         check("import restores the ASCII markers", option_get("ffn_ascii") == marker_text, repr(option_get("ffn_ascii")))
+
+        # H. The merged ANSI palette form saves from the same tab.
+        save_ansi({"ansi[red]": "#123456"})
+        stored_ansi = json.loads(wp("option", "get", "ffn_ansi", "--format=json").stdout or "{}")
+        check("ANSI palette saves from the ASCII tab", stored_ansi.get("red") == "#123456", str(stored_ansi.get("red")))
     finally:
         # G. Cleanup.
+        wp("option", "delete", "ffn_ansi")
         if previous is None:
             wp("option", "delete", "ffn_ascii")
         else:

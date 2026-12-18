@@ -24,7 +24,6 @@ function ffn_settings_tabs(): array {
 		'ascii'      => __( 'ASCII Art', 'fetchfolio-next' ),
 		'social'     => __( 'Social Links', 'fetchfolio-next' ),
 		'colors'     => __( 'Colors', 'fetchfolio-next' ),
-		'ansi'       => __( 'ANSI Colors', 'fetchfolio-next' ),
 		'typography' => __( 'Typography', 'fetchfolio-next' ),
 		'io'         => __( 'Import / Export', 'fetchfolio-next' ),
 	);
@@ -110,8 +109,6 @@ function ffn_render_settings_page(): void {
 			ffn_render_settings_ascii();
 		} elseif ( 'colors' === $current ) {
 			ffn_render_settings_colors();
-		} elseif ( 'ansi' === $current ) {
-			ffn_render_settings_ansi();
 		} elseif ( 'typography' === $current ) {
 			ffn_render_settings_typography();
 		} elseif ( 'io' === $current ) {
@@ -424,6 +421,8 @@ function ffn_render_settings_ascii(): void {
 
 		<?php ffn_settings_submit_buttons(); ?>
 	</form>
+
+	<?php ffn_render_ansi_palette_form(); ?>
 	<?php
 }
 
@@ -519,15 +518,16 @@ function ffn_ansi_color_labels(): array {
 }
 
 /**
- * Render the ANSI Colors tab form.
+ * Render the ANSI color palette form.
+ *
+ * Shown on the ASCII Art tab: these are the 16 terminal colors used by
+ * ANSI codes and {color} markers in the art.
  *
  * @return void
  */
-function ffn_render_settings_ansi(): void {
+function ffn_render_ansi_palette_form(): void {
 	$palette = ffn_ansi_palette();
 	$labels  = ffn_ansi_color_labels();
-
-	ffn_render_settings_preview();
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_save_settings">
@@ -535,7 +535,7 @@ function ffn_render_settings_ansi(): void {
 		<input type="hidden" name="ffn_tab" value="ansi">
 
 		<h2><?php esc_html_e( 'ANSI colors', 'fetchfolio-next' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'The 16 standard terminal colors used by ANSI color codes in ASCII Art. They are independent from the interface palette.', 'fetchfolio-next' ); ?></p>
+		<p class="description"><?php esc_html_e( 'The 16 terminal colors used by ANSI color codes and {color} markers in the ASCII Art above. They are independent from the interface palette.', 'fetchfolio-next' ); ?></p>
 
 		<div class="ffn-color-grid">
 			<?php foreach ( $labels as $ffn_key => $ffn_label ) : ?>
@@ -811,7 +811,7 @@ function ffn_save_settings(): void {
 			add_query_arg(
 				array(
 					'page'     => 'fetchfolio-next',
-					'tab'      => $tab,
+					'tab'      => 'ansi' === $tab ? 'ascii' : $tab,
 					'restored' => '1',
 				),
 				admin_url( 'themes.php' )
@@ -844,7 +844,7 @@ function ffn_save_settings(): void {
 		add_query_arg(
 			array(
 				'page'      => 'fetchfolio-next',
-				'tab'       => $tab,
+				'tab'       => 'ansi' === $tab ? 'ascii' : $tab,
 				'updated'   => '' === $import_error ? '1' : null,
 				'ffn_error' => '' !== $import_error ? $import_error : null,
 			),
