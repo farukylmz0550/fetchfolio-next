@@ -40,6 +40,9 @@ function ffn_option_defaults(): array {
 			'ascii_position' => 'left',
 		),
 		'ascii'  => '',
+		'blog'   => array(
+			'layout' => 'cards',
+		),
 		'social' => array(),
 		'colors' => array(
 			'preset' => 'terminal',

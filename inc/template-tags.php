@@ -89,6 +89,18 @@ function ffn_social_links(): array {
 }
 
 /**
+ * Blog list layout: `cards`, `table` or `compact`.
+ *
+ * @return string
+ */
+function ffn_blog_layout(): string {
+	$blog   = ffn_get_option( 'blog' );
+	$layout = is_array( $blog ) ? sanitize_key( (string) ( $blog['layout'] ?? 'cards' ) ) : 'cards';
+
+	return in_array( $layout, array( 'cards', 'table', 'compact' ), true ) ? $layout : 'cards';
+}
+
+/**
  * Homepage section rows: ordered page IDs.
  *
  * Stored in `ffn_strings['rows']` once the user edits the list (order and

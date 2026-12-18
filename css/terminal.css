@@ -429,6 +429,77 @@ Visual values mirror the original FetchFolio site.css.
 	color: #64748b;
 }
 
+/* Blog list variant: table rows */
+.blog-row {
+	display: grid;
+	grid-template-columns: 86px minmax(0, 1fr) 16px;
+	align-items: baseline;
+	gap: 10px;
+	padding: 4px 6px;
+	border-bottom: 1px solid var(--ff-border);
+}
+
+.blog-row:hover {
+	background: var(--ff-hover);
+}
+
+.blog-row-date {
+	color: var(--ff-muted);
+	font-size: 12px;
+}
+
+.blog-row-title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.blog-row-title a {
+	color: var(--ff-text);
+	text-decoration: none;
+}
+
+.blog-row:hover .blog-row-title a {
+	color: var(--ff-accent);
+}
+
+.blog-row-mark {
+	color: var(--ff-muted);
+	font-size: 12px;
+}
+
+/* Blog list variant: compact lines */
+.blog-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 12px;
+	padding: 2px 0;
+}
+
+.blog-line-title {
+	margin: 0;
+	font-size: 14px;
+}
+
+.blog-line-title a {
+	color: var(--ff-text);
+	text-decoration: none;
+}
+
+.blog-line-title a:hover {
+	color: var(--ff-accent);
+}
+
+.blog-line-meta {
+	color: var(--ff-muted);
+	font-size: 12px;
+}
+
+.blog-line-meta a {
+	color: var(--ff-muted);
+}
+
 /* Pagination */
 .navigation.pagination {
 	margin-top: 16px;

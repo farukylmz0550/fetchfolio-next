@@ -166,6 +166,13 @@ function ffn_import_group( string $group, $value ) {
 				'ascii_position' => 'right' === ( $value['ascii_position'] ?? 'left' ) ? 'right' : 'left',
 			);
 
+		case 'blog':
+			$value  = is_array( $value ) ? $value : array();
+			$layout = sanitize_key( (string) ( $value['layout'] ?? 'cards' ) );
+			return array(
+				'layout' => in_array( $layout, array( 'cards', 'table', 'compact' ), true ) ? $layout : 'cards',
+			);
+
 		case 'ascii':
 			$text = is_scalar( $value ) ? (string) $value : '';
 			$text = wp_check_invalid_utf8( $text );

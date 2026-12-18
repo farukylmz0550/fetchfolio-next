@@ -151,6 +151,22 @@ function ffn_render_settings_general(): void {
 			</tr>
 		</tbody></table>
 
+		<h2><?php esc_html_e( 'Blog', 'fetchfolio-next' ); ?></h2>
+		<table class="form-table" role="presentation"><tbody>
+			<tr>
+				<th scope="row"><label for="ffn_blog_layout"><?php esc_html_e( 'Blog list layout', 'fetchfolio-next' ); ?></label></th>
+				<td>
+					<?php $ffn_blog_layout = ffn_blog_layout(); ?>
+					<select id="ffn_blog_layout" name="blog_layout">
+						<option value="cards" <?php selected( $ffn_blog_layout, 'cards' ); ?>><?php esc_html_e( 'Cards', 'fetchfolio-next' ); ?></option>
+						<option value="table" <?php selected( $ffn_blog_layout, 'table' ); ?>><?php esc_html_e( 'Table rows', 'fetchfolio-next' ); ?></option>
+						<option value="compact" <?php selected( $ffn_blog_layout, 'compact' ); ?>><?php esc_html_e( 'Compact lines', 'fetchfolio-next' ); ?></option>
+					</select>
+					<p class="description"><?php esc_html_e( 'How posts are listed on the blog index and archives.', 'fetchfolio-next' ); ?></p>
+				</td>
+			</tr>
+		</tbody></table>
+
 		<?php ffn_settings_submit_buttons(); ?>
 	</form>
 	<?php
@@ -665,7 +681,7 @@ function ffn_render_settings_placeholder( string $label ): void {
 function ffn_tab_option_groups( string $tab ): array {
 	switch ( $tab ) {
 		case 'general':
-			return array( 'identity' );
+			return array( 'identity', 'blog' );
 		case 'homepage':
 			return array( 'strings', 'home' );
 		case 'ascii':
@@ -778,6 +794,14 @@ function ffn_save_general_settings( array $input ): void {
 	$identity['user'] = sanitize_text_field( $input['user'] ?? 'fetch' );
 	$identity['host'] = sanitize_text_field( $input['host'] ?? 'folio' );
 	ffn_update_option( 'identity', $identity );
+
+	if ( isset( $input['blog_layout'] ) ) {
+		$layout         = sanitize_key( (string) $input['blog_layout'] );
+		$blog           = ffn_get_option( 'blog' );
+		$blog           = is_array( $blog ) ? $blog : array();
+		$blog['layout'] = in_array( $layout, array( 'cards', 'table', 'compact' ), true ) ? $layout : 'cards';
+		ffn_update_option( 'blog', $blog );
+	}
 }
 
 /**
