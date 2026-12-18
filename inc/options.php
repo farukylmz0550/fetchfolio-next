@@ -35,8 +35,9 @@ function ffn_option_defaults(): array {
 			'host' => 'folio',
 		),
 		'home' => array(
-			'about_label' => '',
-			'about_text'  => '',
+			'about_label'    => '',
+			'about_text'     => '',
+			'ascii_position' => 'left',
 		),
 		'ascii'  => '',
 		'social' => array(),

@@ -218,12 +218,29 @@ function ffn_render_settings_homepage(): void {
 			$choices[] = $ffn_page;
 		}
 	}
+
+	$home     = ffn_get_option( 'home' );
+	$position = 'right' === ( $home['ascii_position'] ?? 'left' ) ? 'right' : 'left';
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="ffn_save_settings">
 		<?php wp_nonce_field( 'ffn_save_settings' ); ?>
 		<input type="hidden" name="ffn_tab" value="homepage">
 		<input type="hidden" name="section_rows_present" value="1">
+
+		<h2><?php esc_html_e( 'Layout', 'fetchfolio-next' ); ?></h2>
+		<table class="form-table" role="presentation"><tbody>
+			<tr>
+				<th scope="row"><label for="ffn_ascii_position"><?php esc_html_e( 'ASCII Art position', 'fetchfolio-next' ); ?></label></th>
+				<td>
+					<select id="ffn_ascii_position" name="ascii_position">
+						<option value="left" <?php selected( $position, 'left' ); ?>><?php esc_html_e( 'Left of the info', 'fetchfolio-next' ); ?></option>
+						<option value="right" <?php selected( $position, 'right' ); ?>><?php esc_html_e( 'Right of the info', 'fetchfolio-next' ); ?></option>
+					</select>
+					<p class="description"><?php esc_html_e( 'Desktop layout. On small screens the ASCII Art is always shown above the info.', 'fetchfolio-next' ); ?></p>
+				</td>
+			</tr>
+		</tbody></table>
 
 		<h2><?php esc_html_e( 'Section rows', 'fetchfolio-next' ); ?></h2>
 		<p class="description"><?php esc_html_e( 'Every row of the homepage list: which page it links to, its order, and the label before the colon and the text after it. Use the arrows to reorder rows and Remove to hide one. Leave a text field empty to use the automatic text shown as a placeholder.', 'fetchfolio-next' ); ?></p>
@@ -720,6 +737,12 @@ function ffn_save_homepage_settings( array $input ): void {
 	$strings['blog_description'] = sanitize_text_field( (string) ( $input['blog_description'] ?? '' ) );
 
 	ffn_update_option( 'strings', $strings );
+
+	if ( isset( $input['ascii_position'] ) ) {
+		$home                   = ffn_get_option( 'home' );
+		$home['ascii_position'] = 'right' === $input['ascii_position'] ? 'right' : 'left';
+		ffn_update_option( 'home', $home );
+	}
 }
 
 /**

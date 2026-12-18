@@ -80,7 +80,7 @@ body.page .terminal-window {
 	background: var(--ff-accent);
 }
 
-/* Homepage: ASCII Art left, info column right */
+/* Homepage: ASCII Art on the left by default, info column right */
 body.home .terminal-body {
 	display: grid;
 	grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
@@ -90,6 +90,19 @@ body.home .terminal-body {
 	gap: 30px;
 	padding: 20px;
 	align-items: start;
+}
+
+/* Layout preset: ASCII Art on the right, info column left */
+body.home .terminal-body.ascii-right {
+	grid-template-columns: minmax(280px, 1fr) minmax(0, 1.35fr);
+}
+
+body.home .terminal-body.ascii-right .ascii-wrap {
+	order: 2;
+}
+
+body.home .terminal-body.ascii-right .fetch-info {
+	order: 1;
 }
 
 /* Responsive */
@@ -112,11 +125,23 @@ body.home .terminal-body {
 		padding: 16px;
 	}
 
-	body.home .terminal-body {
+	body.home .terminal-body,
+	body.home .terminal-body.ascii-right {
 		grid-template-columns: minmax(0, 1fr);
 		grid-template-rows: auto;
 		gap: 16px;
 		padding: 16px;
+	}
+
+	/* Narrow screens always stack with the ASCII Art on top. */
+	body.home .terminal-body .ascii-wrap,
+	body.home .terminal-body.ascii-right .ascii-wrap {
+		order: 1;
+	}
+
+	body.home .terminal-body .fetch-info,
+	body.home .terminal-body.ascii-right .fetch-info {
+		order: 2;
 	}
 }
 

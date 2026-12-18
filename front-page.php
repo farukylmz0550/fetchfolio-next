@@ -8,8 +8,11 @@
  */
 
 get_header();
+
+$ffn_home        = ffn_get_option( 'home' );
+$ffn_ascii_right = 'right' === ( $ffn_home['ascii_position'] ?? 'left' );
 ?>
-<main class="terminal-body" id="main">
+<main class="terminal-body<?php echo $ffn_ascii_right ? ' ascii-right' : ''; ?>" id="main">
 	<?php ffn_render_ascii_art(); ?>
 
 	<div class="fetch-info">

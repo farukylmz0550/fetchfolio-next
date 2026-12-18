@@ -159,8 +159,9 @@ function ffn_import_group( string $group, $value ) {
 		case 'home':
 			$value = is_array( $value ) ? $value : array();
 			return array(
-				'about_label' => sanitize_text_field( (string) ( $value['about_label'] ?? $default['about_label'] ) ),
-				'about_text'  => sanitize_textarea_field( (string) ( $value['about_text'] ?? '' ) ),
+				'about_label'    => sanitize_text_field( (string) ( $value['about_label'] ?? $default['about_label'] ) ),
+				'about_text'     => sanitize_textarea_field( (string) ( $value['about_text'] ?? '' ) ),
+				'ascii_position' => 'right' === ( $value['ascii_position'] ?? 'left' ) ? 'right' : 'left',
 			);
 
 		case 'ascii':
