@@ -492,7 +492,7 @@ function ffn_render_ascii_art(): void {
 	$grid = ffn_ascii_grid( $art );
 
 	printf(
-		'<div class="ascii-wrap" style="--ff-ascii-cols:%1$d;--ff-ascii-rows:%2$d"><div class="ascii-art" aria-hidden="true">%3$s</div></div>',
+		'<div class="ascii-wrap" translate="no" style="--ff-ascii-cols:%1$d;--ff-ascii-rows:%2$d"><div class="ascii-art" aria-hidden="true">%3$s</div></div>',
 		(int) $grid['cols'],
 		(int) $grid['rows'],
 		ffn_ansi_to_html( $art )
