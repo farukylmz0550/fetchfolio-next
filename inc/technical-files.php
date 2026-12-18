@@ -44,7 +44,10 @@ function ffn_robots_txt( string $output, bool $public ): string {
 		. "Disallow: /wp-admin/\n"
 		. "Allow: /wp-admin/admin-ajax.php\n"
 		. "\n"
-		. 'Sitemap: ' . esc_url_raw( home_url( '/sitemap.xml' ) ) . "\n";
+		. 'Sitemap: ' . esc_url_raw( home_url( '/sitemap.xml' ) ) . "\n"
+		. "\n"
+		. '# AI usage policy: ' . esc_url_raw( home_url( '/ai.txt' ) ) . "\n"
+		. '# Content directory for AI assistants: ' . esc_url_raw( home_url( '/llms.txt' ) ) . "\n";
 }
 add_filter( 'robots_txt', 'ffn_robots_txt', 10, 2 );
 
