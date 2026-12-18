@@ -246,6 +246,25 @@ Visual values mirror the original FetchFolio site.css.
 	color: var(--ff-accent);
 }
 
+/* Terminal-style inline markers: bold and italic keep their Markdown
+   markers visible, like the heading prefix above. */
+#content strong::before, #content strong::after,
+#content b::before, #content b::after,
+#content em::before, #content em::after,
+#content i::before, #content i::after {
+	color: var(--ff-muted);
+}
+
+#content strong::before, #content strong::after,
+#content b::before, #content b::after {
+	content: "**";
+}
+
+#content em::before, #content em::after,
+#content i::before, #content i::after {
+	content: "*";
+}
+
 #content h1 { font-size: 18px; }
 #content h2 { font-size: 16px; }
 #content h3 { font-size: 14px; }
