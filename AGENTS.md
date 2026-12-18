@@ -63,12 +63,12 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `template-tags.php` — presentation helpers (terminal path, social labels, ASCII render, homepage nav items, blog list layout, plain-text helpers)
 - `colors.php` — color presets, effective palette resolution, and the CSS custom properties printed in `wp_head`
 - `typography.php` — local font stacks, validated typography settings, and their CSS custom properties
-- `rewrite.php` — all theme rewrite rules (`/blog/<slug>`, `.md`, `llms.txt`, `ai.txt`, `/sitemap.xml`, `/licenses`, `security.txt`, `manifest.webmanifest`), blog permalinks, `/home` canonical and root redirect, search-to-404 blocking
+- `rewrite.php` — all theme rewrite rules (`/blog/<slug>`, `.md`, `llms.txt`, `ai.txt`, `/sitemap.xml`, `/licenses`, `security.txt`), blog permalinks, `/home` canonical and root redirect, search-to-404 blocking
 - `comments.php` — comment feature disabled site-wide (comments, pings, comment feeds, comment REST routes)
 - `consent.php` — WP Consent API integration: opt-in consent type declared by the banner
 - `markdown.php` — `.md` companion URLs: HTML-to-Markdown converter and Markdown responses for pages, posts, blog index, homepage, license page
 - `technical-files.php` — `robots.txt` policy (core filter, with pointers to the AI files), `ai.txt`, `llms.txt`
-- `site-files.php` — `security.txt` (RFC 9116) and `manifest.webmanifest` plus its head link and theme color
+- `site-files.php` — `security.txt` (RFC 9116)
 - `sitemap.php` — theme `/sitemap.xml`; disables the core sitemap (`wp_sitemaps_enabled`)
 - `seo.php` — meta description and JSON-LD (WebSite/BlogPosting/WebPage)
 - `social-meta.php` — Open Graph and Twitter card tags

@@ -8,8 +8,7 @@
  * - Technical files (llms.txt, ai.txt, sitemap.xml) get their rules here
  *   and are served by inc/technical-files.php and inc/sitemap.php.
  *   robots.txt is handled by WordPress core (filtered in technical-files).
- * - Site metadata files (humans.txt, security.txt, manifest.webmanifest)
- *   get their rules here and are served by inc/site-files.php.
+ * - security.txt gets its rule here and is served by inc/site-files.php.
  * - The homepage lives at /home (the static front page); the root URL
  *   redirects there and the canonical stays /home.
  * - Search queries resolve to the 404 page (no search UI in the theme).
@@ -46,7 +45,6 @@ function ffn_add_rewrite_rules(): void {
 	// Site metadata files.
 	add_rewrite_rule( '^security\.txt/?$', 'index.php?ffn_security_txt=1', 'top' );
 	add_rewrite_rule( '^\.well-known/security\.txt/?$', 'index.php?ffn_security_txt=1', 'top' );
-	add_rewrite_rule( '^manifest\.webmanifest/?$', 'index.php?ffn_manifest=1', 'top' );
 
 	// Theme-owned license and attributions page (not a WP page: it must
 	// never be editable through the dashboard).
