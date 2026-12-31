@@ -30,6 +30,10 @@ add_filter( 'query_vars', 'ffn_technical_files_query_vars' );
 /**
  * Publish crawler preferences through WordPress's virtual robots.txt.
  *
+ * Content-Signal states the ai.txt policy in machine-readable form: search
+ * and AI answers are allowed, model training is not. It belongs to the
+ * User-agent group, so it stays directly below that line.
+ *
  * @param string $output Generated robots.txt content.
  * @param bool   $public Is the site public.
  * @return string
@@ -40,6 +44,7 @@ function ffn_robots_txt( string $output, bool $public ): string {
 	}
 
 	return "User-agent: *\n"
+		. "Content-Signal: search=yes, ai-input=yes, ai-train=no\n"
 		. "Allow: /\n"
 		. "Disallow: /wp-admin/\n"
 		. "Allow: /wp-admin/admin-ajax.php\n"

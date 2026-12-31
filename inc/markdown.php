@@ -8,6 +8,10 @@
  * FetchFolio and extended with tables, ordered lists, and code-block
  * languages.
  *
+ * The regular page URLs also negotiate: a client that asks for
+ * text/markdown in its Accept header gets the same Markdown there, and
+ * both representations carry "Vary: Accept" so caches keep them apart.
+ *
  * @package fetchfolio-next
  */
 
@@ -359,17 +363,44 @@ function ffn_markdown_for_license(): string {
 }
 
 /**
+ * Markdown for any public post or page, including the homepage and the
+ * posts page.
+ *
+ * @param WP_Post $post Post object.
+ * @return string
+ */
+function ffn_markdown_for_object( WP_Post $post ): string {
+	if ( (int) $post->ID === (int) get_option( 'page_on_front' ) ) {
+		return ffn_markdown_for_home();
+	}
+	if ( (int) $post->ID === (int) get_option( 'page_for_posts' ) ) {
+		return ffn_markdown_for_blog_index( $post );
+	}
+	if ( 'post' === $post->post_type ) {
+		return ffn_markdown_for_post( $post );
+	}
+	return ffn_markdown_for_page( $post );
+}
+
+/**
  * Send a Markdown response body.
  *
- * @param string            $markdown Markdown text.
- * @param WP_Post|null      $post     Post whose canonical URL to advertise.
+ * A .md URL duplicates its HTML page and is kept out of search indexes. A
+ * negotiated response shares the canonical URL, so it must not be marked
+ * noindex: that would apply to the page itself.
+ *
+ * @param string       $markdown   Markdown text.
+ * @param WP_Post|null $post       Post whose canonical URL to advertise.
+ * @param bool         $negotiated Whether this answers a regular page URL.
  * @return void
  */
-function ffn_markdown_response( string $markdown, ?WP_Post $post = null ): void {
+function ffn_markdown_response( string $markdown, ?WP_Post $post = null, bool $negotiated = false ): void {
 	status_header( 200 );
 	nocache_headers();
 	header( 'Content-Type: text/markdown; charset=UTF-8' );
-	header( 'X-Robots-Tag: noindex, follow' );
+	if ( ! $negotiated ) {
+		header( 'X-Robots-Tag: noindex, follow' );
+	}
 	if ( $post ) {
 		header( 'Link: <' . esc_url_raw( (string) wp_get_canonical_url( $post ) ) . '>; rel=canonical' );
 	}
@@ -421,18 +452,79 @@ function ffn_serve_markdown(): void {
 		ffn_markdown_not_found();
 	}
 
-	if ( (int) $post->ID === (int) get_option( 'page_on_front' ) ) {
-		ffn_markdown_response( ffn_markdown_for_home(), $post );
-	}
-	if ( (int) $post->ID === (int) get_option( 'page_for_posts' ) ) {
-		ffn_markdown_response( ffn_markdown_for_blog_index( $post ), $post );
-	}
-	if ( 'post' === $post->post_type ) {
-		ffn_markdown_response( ffn_markdown_for_post( $post ), $post );
-	}
-	ffn_markdown_response( ffn_markdown_for_page( $post ), $post );
+	ffn_markdown_response( ffn_markdown_for_object( $post ), $post );
 }
 add_action( 'template_redirect', 'ffn_serve_markdown', 0 );
+
+/**
+ * Whether an Accept header prefers Markdown over HTML.
+ *
+ * text/markdown must be named explicitly: browsers and plain HTTP clients
+ * send wildcards, and those keep getting HTML. On equal quality values
+ * Markdown wins, because naming it at all is a deliberate request.
+ *
+ * @param string $accept Accept header value.
+ * @return bool
+ */
+function ffn_accept_prefers_markdown( string $accept ): bool {
+	$quality = array();
+	foreach ( explode( ',', strtolower( $accept ) ) as $entry ) {
+		$params = array_map( 'trim', explode( ';', $entry ) );
+		$range  = (string) array_shift( $params );
+		$q      = 1.0;
+		foreach ( $params as $param ) {
+			if ( preg_match( '/^q\s*=\s*([0-9.]+)$/', $param, $match ) ) {
+				$q = min( 1.0, (float) $match[1] );
+			}
+		}
+		$quality[ $range ] = max( $q, $quality[ $range ] ?? 0.0 );
+	}
+
+	$markdown = $quality['text/markdown'] ?? 0.0;
+	$html     = $quality['text/html'] ?? $quality['text/*'] ?? $quality['*/*'] ?? 0.0;
+
+	return $markdown > 0.0 && $markdown >= $html;
+}
+
+/**
+ * Serve Markdown at a regular page URL when the client asks for it.
+ *
+ * Runs after the canonical redirects (priority 10), so only final URLs
+ * negotiate. The license page exits earlier and calls this itself.
+ *
+ * @return void
+ */
+function ffn_negotiate_markdown(): void {
+	if ( is_404() || is_feed() || is_embed() || is_preview() || is_paged() ) {
+		return;
+	}
+
+	$post       = null;
+	$is_license = (bool) get_query_var( 'ffn_license' );
+	if ( ! $is_license ) {
+		if ( is_singular( array( 'post', 'page' ) ) || ( is_home() && ! is_front_page() ) ) {
+			$post = get_queried_object();
+		}
+		if ( ! $post instanceof WP_Post || ! is_post_publicly_viewable( $post ) || post_password_required( $post ) ) {
+			return;
+		}
+	}
+
+	// Sent with the HTML too: a cache must know that the answer depends on
+	// the Accept header. Appended, so an existing Vary header survives.
+	header( 'Vary: Accept', false );
+
+	$accept = sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT'] ?? '' ) );
+	if ( ! ffn_accept_prefers_markdown( $accept ) ) {
+		return;
+	}
+
+	if ( $is_license ) {
+		ffn_markdown_response( ffn_markdown_for_license(), null, true );
+	}
+	ffn_markdown_response( ffn_markdown_for_object( $post ), $post, true );
+}
+add_action( 'template_redirect', 'ffn_negotiate_markdown', 11 );
 
 /**
  * Advertise the Markdown companion in the document head.

@@ -8,6 +8,8 @@
  * - Technical files (llms.txt, ai.txt, sitemap.xml) get their rules here
  *   and are served by inc/technical-files.php and inc/sitemap.php.
  *   robots.txt is handled by WordPress core (filtered in technical-files).
+ * - /.well-known/ai-catalog.json gets its rule here and is served by
+ *   inc/ai-catalog.php.
  * - security.txt gets its rule here and is served by inc/site-files.php.
  * - The homepage lives at /home (the static front page); the root URL
  *   redirects there and the canonical stays /home.
@@ -19,6 +21,12 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+/**
+ * Version of the rule set below. Increase it whenever a rule is added,
+ * changed, or removed, so updated sites pick the change up.
+ */
+define( 'FFN_REWRITE_VERSION', '2' );
 
 /**
  * Register theme rewrite rules.
@@ -41,6 +49,8 @@ function ffn_add_rewrite_rules(): void {
 	add_rewrite_rule( '^llms\.txt/?$', 'index.php?ffn_llms_txt=1', 'top' );
 	add_rewrite_rule( '^ai\.txt/?$', 'index.php?ffn_ai_txt=1', 'top' );
 	add_rewrite_rule( '^sitemap\.xml/?$', 'index.php?ffn_sitemap=1', 'top' );
+
+	add_rewrite_rule( '^\.well-known/ai-catalog\.json/?$', 'index.php?ffn_ai_catalog=1', 'top' );
 
 	// Site metadata files.
 	add_rewrite_rule( '^security\.txt/?$', 'index.php?ffn_security_txt=1', 'top' );
@@ -258,3 +268,21 @@ function ffn_flush_rewrite_rules_on_activation(): void {
 	flush_rewrite_rules( false );
 }
 add_action( 'after_switch_theme', 'ffn_flush_rewrite_rules_on_activation' );
+
+/**
+ * Flush rewrite rules once after a theme update that changed them.
+ *
+ * WordPress stores the rules in the database and an update does not fire
+ * after_switch_theme, so new URLs would answer 404 until someone saved the
+ * permalink settings.
+ *
+ * @return void
+ */
+function ffn_flush_rewrite_rules_on_update(): void {
+	if ( FFN_REWRITE_VERSION === get_option( 'ffn_rewrite_version' ) ) {
+		return;
+	}
+	flush_rewrite_rules( false );
+	update_option( 'ffn_rewrite_version', FFN_REWRITE_VERSION );
+}
+add_action( 'wp_loaded', 'ffn_flush_rewrite_rules_on_update' );

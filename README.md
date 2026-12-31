@@ -66,17 +66,19 @@ Semantic HTML, proper heading hierarchy, SEO titles, meta descriptions, canonica
 | License page | `https://example.com/licenses` |
 | Markdown output | `/home.md`, `/about.md`, `/blog/example-post.md`, `/licenses.md` |
 
-Technical files retain their extensions: `/robots.txt`, `/llms.txt`, `/ai.txt`, `/sitemap.xml`, `/security.txt` (also at `/.well-known/security.txt`).
+Technical files retain their extensions: `/robots.txt`, `/llms.txt`, `/ai.txt`, `/sitemap.xml`, `/security.txt` (also at `/.well-known/security.txt`), `/.well-known/ai-catalog.json`.
 
 ### Markdown Support
 
-HTML-to-Markdown conversion is served through `.md` URLs for the homepage, pages, and posts, preserving headings, lists, tables, links, images with alt text, code blocks, and post metadata.
+HTML-to-Markdown conversion is served through `.md` URLs for the homepage, pages, and posts, preserving headings, lists, tables, links, images with alt text, code blocks, and post metadata. The regular page URLs return the same Markdown to clients that send `Accept: text/markdown`.
 
 ### AI and Bot Accessibility
 
 - Server-side HTML generation; core content available without JavaScript
 - Automatically generated `robots.txt`, `llms.txt`, and `ai.txt`
 - `ai.txt` declares an AI usage policy: search and retrieval allowed, training prohibited, attribution required
+- `robots.txt` states the same policy as a machine-readable `Content-Signal` line
+- `/.well-known/ai-catalog.json` lists these files, the sitemap, and the Markdown entry points for AI agents
 
 ### Sitemap
 

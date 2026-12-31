@@ -176,6 +176,7 @@ function ffn_serve_license_page(): void {
 	}
 	status_header( 200 );
 	nocache_headers();
+	ffn_negotiate_markdown();
 
 	include get_template_directory() . '/licenses.php';
 	exit;

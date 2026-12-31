@@ -314,6 +314,7 @@ Technical files must retain their extensions:
 - `/ai.txt`
 - `/sitemap.xml`
 - `/security.txt` (also at `/.well-known/security.txt`)
+- `/.well-known/ai-catalog.json`
 
 No other file extensions should appear in regular page URLs.
 
@@ -329,6 +330,7 @@ Required functionality:
 
 - Convert HTML content into Markdown.
 - Serve pages through `.md` URLs.
+- Serve Markdown at the regular page URLs when the client sends `Accept: text/markdown`, with `Vary: Accept` on both representations.
 - Provide Markdown output for posts.
 - Provide Markdown output for the homepage.
 - Include relevant content metadata.
@@ -367,6 +369,7 @@ Example content:
 
 ```text
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /wp-admin/
 Allow: /wp-admin/admin-ajax.php
@@ -415,6 +418,10 @@ Policy:
 This policy applies only to publicly available content.
 
 **Important:** `ai.txt` is a policy declaration. It cannot technically enforce compliance by every AI system or bot.
+
+### 9.4. ai-catalog.json
+
+`/.well-known/ai-catalog.json` must be generated automatically, following the AI Catalog specification. It must list only resources the theme really serves: `llms.txt`, `ai.txt`, the sitemap, and the Markdown outputs.
 
 ## 10. Sitemap
 
