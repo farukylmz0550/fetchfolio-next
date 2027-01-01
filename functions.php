@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FETCHFOLIO_NEXT_VERSION', '1.5.0' );
+define( 'FETCHFOLIO_NEXT_VERSION', '1.6.0' );
 
 $fetchfolio_next_modules = array(
 	'/inc/options.php',
