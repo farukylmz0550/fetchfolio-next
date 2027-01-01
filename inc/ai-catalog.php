@@ -5,8 +5,9 @@
  * A machine-readable list of the AI-facing resources this theme serves,
  * following the AI Catalog specification v0.9
  * (https://github.com/Agent-Card/ai-catalog). Only resources that really
- * exist are listed; the theme offers no agent or MCP server, so none is
- * declared.
+ * exist are listed. The theme ships no MCP server; when the site runs one
+ * at /mcp (for example a Cloudflare Worker), its Server Card is detected
+ * and listed.
  *
  * The rewrite rule lives in inc/rewrite.php.
  *
@@ -28,6 +29,54 @@ function ffn_ai_catalog_query_vars( array $vars ): array {
 	return $vars;
 }
 add_filter( 'query_vars', 'ffn_ai_catalog_query_vars' );
+
+/**
+ * Whether the site really serves an MCP Server Card at /mcp/server-card.
+ *
+ * The card is requested over HTTP because the MCP server runs outside
+ * WordPress. The result is cached: an hour when found, ten minutes when
+ * not, so a new server shows up soon. A host that cannot reach its own
+ * public address can answer through the filter instead.
+ *
+ * @return bool
+ */
+function ffn_mcp_server_card_available(): bool {
+	/**
+	 * Filters the MCP Server Card detection.
+	 *
+	 * @param bool|null $available True or false skips the request; null checks the URL.
+	 */
+	$override = apply_filters( 'ffn_mcp_server_card_available', null );
+	if ( null !== $override ) {
+		return (bool) $override;
+	}
+
+	$cached = get_transient( 'ffn_mcp_server_card' );
+	if ( false !== $cached ) {
+		return 'yes' === $cached;
+	}
+
+	$response  = wp_remote_get(
+		home_url( '/mcp/server-card' ),
+		array(
+			'timeout'             => 3,
+			'redirection'         => 0,
+			'limit_response_size' => 64 * KB_IN_BYTES,
+			'headers'             => array( 'Accept' => 'application/mcp-server-card+json' ),
+		)
+	);
+	$available = false;
+	if ( ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response ) ) {
+		$type      = explode( ';', (string) wp_remote_retrieve_header( $response, 'content-type' ) )[0];
+		$card      = json_decode( wp_remote_retrieve_body( $response ), true );
+		$available = 'application/mcp-server-card+json' === strtolower( trim( $type ) )
+			&& is_array( $card ) && ! empty( $card['name'] );
+	}
+
+	set_transient( 'ffn_mcp_server_card', $available ? 'yes' : 'no', $available ? HOUR_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+
+	return $available;
+}
 
 /**
  * Build the catalog document.
@@ -64,6 +113,10 @@ function ffn_ai_catalog(): array {
 		$entries[] = $entry( 'blog-markdown', 'text/markdown', ffn_markdown_url( $posts_page ), 'Blog index (Markdown)', 'List of all published posts, with links to their Markdown versions.' );
 	}
 
+	if ( ffn_mcp_server_card_available() ) {
+		$entries[] = $entry( 'mcp-server', 'application/mcp-server-card+json', home_url( '/mcp/server-card' ), 'MCP server', 'Server Card of the MCP server that gives read access to the public content of this site.' );
+	}
+
 	return array(
 		'specVersion' => '0.9',
 		'host'        => array(
@@ -84,12 +137,6 @@ function ffn_serve_ai_catalog(): void {
 		return;
 	}
 
-	status_header( 200 );
-	nocache_headers();
-	header( 'Content-Type: application/ai-catalog+json' );
-	header( 'X-Robots-Tag: noindex' );
-
-	echo wp_json_encode( ffn_ai_catalog(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON response.
-	exit;
+	ffn_json_document_response( ffn_ai_catalog(), 'application/ai-catalog+json' );
 }
 add_action( 'template_redirect', 'ffn_serve_ai_catalog', 0 );

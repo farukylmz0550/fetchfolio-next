@@ -28,6 +28,25 @@ function ffn_technical_files_query_vars( array $vars ): array {
 add_filter( 'query_vars', 'ffn_technical_files_query_vars' );
 
 /**
+ * Send a JSON document for machine clients and stop.
+ *
+ * Shared by the discovery modules (AI Catalog, API Catalog, Agent Skills).
+ *
+ * @param array<string, mixed> $document     Document to encode.
+ * @param string               $content_type Content-Type header value.
+ * @return void
+ */
+function ffn_json_document_response( array $document, string $content_type ): void {
+	status_header( 200 );
+	nocache_headers();
+	header( 'Content-Type: ' . $content_type );
+	header( 'X-Robots-Tag: noindex' );
+
+	echo wp_json_encode( $document, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON response.
+	exit;
+}
+
+/**
  * Publish crawler preferences through WordPress's virtual robots.txt.
  *
  * Content-Signal states the ai.txt policy in machine-readable form: search

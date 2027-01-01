@@ -65,12 +65,14 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `colors.php` — color presets, effective palette resolution, and the CSS custom properties printed in `wp_head`
 - `color-profiles.php` — named user color profiles (save, apply, delete) and validation for import
 - `typography.php` — local font stacks, validated typography settings, and their CSS custom properties
-- `rewrite.php` — all theme rewrite rules (`/blog/<slug>`, `.md`, `llms.txt`, `ai.txt`, `/sitemap.xml`, `/.well-known/ai-catalog.json`, `/licenses`, `security.txt`), the one-time flush after an update (increase `FFN_REWRITE_VERSION` whenever a rule changes), blog permalinks, `/home` canonical and root redirect, search-to-404 blocking
+- `rewrite.php` — all theme rewrite rules (`/blog/<slug>`, `.md`, `llms.txt`, `ai.txt`, `/sitemap.xml`, `/.well-known/ai-catalog.json`, `/.well-known/api-catalog`, `/.well-known/openapi.json`, `/health`, `/.well-known/agent-skills/`, `/licenses`, `security.txt`), the one-time flush after an update (increase `FFN_REWRITE_VERSION` whenever a rule changes), blog permalinks, `/home` canonical and root redirect, search-to-404 blocking
 - `comments.php` — comment feature disabled site-wide (comments, pings, comment feeds, comment REST routes)
 - `consent.php` — WP Consent API integration: opt-in consent type declared by the banner
 - `markdown.php` — `.md` companion URLs: HTML-to-Markdown converter and Markdown responses for pages, posts, blog index, homepage, license page; `Accept: text/markdown` negotiation on the regular URLs
-- `technical-files.php` — `robots.txt` policy (core filter, with the `Content-Signal` line and pointers to the AI files), `ai.txt`, `llms.txt`
-- `ai-catalog.php` — `/.well-known/ai-catalog.json` (AI Catalog v0.9); lists only resources the theme really serves
+- `technical-files.php` — `robots.txt` policy (core filter, with the `Content-Signal` line and pointers to the AI files), `ai.txt`, `llms.txt`, and the shared JSON document response
+- `ai-catalog.php` — `/.well-known/ai-catalog.json` (AI Catalog v0.9); lists only resources that really exist, including the site's MCP Server Card when one is detected
+- `api-catalog.php` — `/.well-known/api-catalog` (RFC 9727), `/.well-known/openapi.json` (OpenAPI 3.1, built from the registered REST routes), `/health`
+- `agent-skills.php` — `/.well-known/agent-skills/index.json` and the bundled `SKILL.md`, with a digest computed from the file
 - `site-files.php` — `security.txt` (RFC 9116)
 - `sitemap.php` — theme `/sitemap.xml`; disables the core sitemap (`wp_sitemaps_enabled`)
 - `seo.php` — meta description and JSON-LD (WebSite/BlogPosting/WebPage)
@@ -88,7 +90,7 @@ Structure created in Phase 1. The repository root **is** the theme directory
 - `terminal.css` — components: ASCII, nav rows, social labels, blog cards, content, forms
 - `admin.css` — settings screen only
 
-**`assets/`** — files shipped with the theme (`ascii-art.txt` default, `js/preferences.js`, icons, images).
+**`assets/`** — files shipped with the theme (`ascii-art.txt` default, `js/preferences.js`, `agent-skills/` skill files, icons, images).
 
 **JavaScript** — front end: one file only, `assets/js/preferences.js`
 (consent banner, which records the choice in the WP Consent
@@ -124,6 +126,7 @@ Before considering a feature complete, test:
 - Settings import/export
 - RSS and Atom feeds
 - Sitemap and dynamic text files (`robots.txt`, `llms.txt`, `ai.txt`)
+- AI discovery documents (AI Catalog, API Catalog, OpenAPI, Agent Skills, `/health`)
 - Security checks
 
 Testing must cover **all page types**, not just the homepage.
@@ -223,5 +226,9 @@ End-to-end scripts live in `tests/e2e/` and run against the local Docker WordPre
 - The theme provides a license page (GPL-3.0, not user-editable, not linked from the homepage) and a user-editable privacy policy page, both reachable via their own URLs.
 - `robots.txt` is a crawling directive, not access control. `ai.txt` is a policy declaration, not technical enforcement. The `Content-Signal` line in `robots.txt` (`search=yes, ai-input=yes, ai-train=no`) restates the `ai.txt` policy; change both together. `llms.txt` is not yet a universal standard.
 - ANSI escapes in ASCII Art are converted to HTML spans on the server (`ffn_ansi_to_html()`), colored from the independent 16-color `ffn_ansi` palette. `{red}...{/}` markers are shorthand for the same SGR sequences and are converted before rendering (`inc/ascii-colors.php`); unknown markers stay literal. The art grid is measured after stripping escapes and scaled only with CSS container query units: no JavaScript, no scrollbars, no character distortion.
+- **MCP Server Card entry is conditional.** The theme ships no MCP server. `ai-catalog.php` requests `/mcp/server-card` and lists it only when it answers 200 with `application/mcp-server-card+json` and a named card. The result is cached (one hour when found, ten minutes when not); the `ffn_mcp_server_card_available` filter overrides the check on hosts that cannot reach their own public address.
+- **The API Catalog's `service-doc` is `/llms.txt`**, not a starter page: starter content runs only on first activation, so a new page would be missing on existing sites. `openapi.json` covers only anonymous read endpoints and never the comment routes.
+- **`SKILL.md` ships with the theme and is the same on every site**, so it may only state what holds everywhere; the MCP tools are described as conditional on the AI Catalog entry.
+- `/health`, like `/licenses`, is reserved by the theme: a WordPress page with that slug is not reachable.
 - Automatic image alt-text generation must never be presented as actual image understanding.
 - Theme settings must remain portable: exports include ASCII Art and social links.

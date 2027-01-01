@@ -28,6 +28,8 @@ $fetchfolio_next_modules = array(
 	'/inc/markdown.php',
 	'/inc/technical-files.php',
 	'/inc/ai-catalog.php',
+	'/inc/api-catalog.php',
+	'/inc/agent-skills.php',
 	'/inc/site-files.php',
 	'/inc/sitemap.php',
 	'/inc/seo.php',

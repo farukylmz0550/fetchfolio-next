@@ -66,7 +66,7 @@ Semantic HTML, proper heading hierarchy, SEO titles, meta descriptions, canonica
 | License page | `https://example.com/licenses` |
 | Markdown output | `/home.md`, `/about.md`, `/blog/example-post.md`, `/licenses.md` |
 
-Technical files retain their extensions: `/robots.txt`, `/llms.txt`, `/ai.txt`, `/sitemap.xml`, `/security.txt` (also at `/.well-known/security.txt`), `/.well-known/ai-catalog.json`.
+Technical files retain their extensions: `/robots.txt`, `/llms.txt`, `/ai.txt`, `/sitemap.xml`, `/security.txt` (also at `/.well-known/security.txt`), `/.well-known/ai-catalog.json`, `/.well-known/api-catalog`, `/.well-known/openapi.json`, `/.well-known/agent-skills/index.json`. The theme also reserves `/health`, so a page with that slug is not reachable.
 
 ### Markdown Support
 
@@ -78,7 +78,9 @@ HTML-to-Markdown conversion is served through `.md` URLs for the homepage, pages
 - Automatically generated `robots.txt`, `llms.txt`, and `ai.txt`
 - `ai.txt` declares an AI usage policy: search and retrieval allowed, training prohibited, attribution required
 - `robots.txt` states the same policy as a machine-readable `Content-Signal` line
-- `/.well-known/ai-catalog.json` lists these files, the sitemap, and the Markdown entry points for AI agents
+- `/.well-known/ai-catalog.json` lists these files, the sitemap, and the Markdown entry points for AI agents, plus the site's MCP Server Card when `/mcp/server-card` really serves one
+- `/.well-known/api-catalog` (RFC 9727) points to an OpenAPI 3.1 description of the public WordPress REST endpoints and to the `/health` status
+- `/.well-known/agent-skills/index.json` publishes a skill that explains how to read the site
 
 ### Sitemap
 

@@ -315,6 +315,9 @@ Technical files must retain their extensions:
 - `/sitemap.xml`
 - `/security.txt` (also at `/.well-known/security.txt`)
 - `/.well-known/ai-catalog.json`
+- `/.well-known/api-catalog`
+- `/.well-known/openapi.json`
+- `/.well-known/agent-skills/index.json`
 
 No other file extensions should appear in regular page URLs.
 
@@ -421,7 +424,18 @@ This policy applies only to publicly available content.
 
 ### 9.4. ai-catalog.json
 
-`/.well-known/ai-catalog.json` must be generated automatically, following the AI Catalog specification. It must list only resources the theme really serves: `llms.txt`, `ai.txt`, the sitemap, and the Markdown outputs.
+`/.well-known/ai-catalog.json` must be generated automatically, following the AI Catalog specification. It must list only resources the theme really serves: `llms.txt`, `ai.txt`, the sitemap, and the Markdown outputs. An MCP Server Card at `/mcp/server-card` must be listed only when it is really available.
+
+### 9.5. API Catalog
+
+- `/.well-known/api-catalog` must be an RFC 9727 linkset for the public WordPress REST API, with `service-desc`, `service-doc` (`/llms.txt`), and `status` links.
+- `/.well-known/openapi.json` must describe only real public endpoints with their real query parameters. Comment routes must not be listed.
+- `/health` must answer `{"status":"ok"}` as `application/health+json`.
+
+### 9.6. Agent Skills
+
+- `/.well-known/agent-skills/index.json` must list the bundled `SKILL.md` with a SHA-256 digest computed from the file.
+- The skill must describe only real site capabilities.
 
 ## 10. Sitemap
 

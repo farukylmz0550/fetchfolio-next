@@ -10,6 +10,10 @@
  *   robots.txt is handled by WordPress core (filtered in technical-files).
  * - /.well-known/ai-catalog.json gets its rule here and is served by
  *   inc/ai-catalog.php.
+ * - /.well-known/api-catalog, /.well-known/openapi.json, and /health get
+ *   their rules here and are served by inc/api-catalog.php.
+ * - /.well-known/agent-skills/ gets its rules here and is served by
+ *   inc/agent-skills.php.
  * - security.txt gets its rule here and is served by inc/site-files.php.
  * - The homepage lives at /home (the static front page); the root URL
  *   redirects there and the canonical stays /home.
@@ -26,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Version of the rule set below. Increase it whenever a rule is added,
  * changed, or removed, so updated sites pick the change up.
  */
-define( 'FFN_REWRITE_VERSION', '2' );
+define( 'FFN_REWRITE_VERSION', '3' );
 
 /**
  * Register theme rewrite rules.
@@ -37,6 +41,11 @@ define( 'FFN_REWRITE_VERSION', '2' );
  * @return void
  */
 function ffn_add_rewrite_rules(): void {
+	// Agent Skills. Registered first: the Markdown companion rule below
+	// would otherwise swallow SKILL.md.
+	add_rewrite_rule( '^\.well-known/agent-skills/index\.json/?$', 'index.php?ffn_agent_skills=index', 'top' );
+	add_rewrite_rule( '^\.well-known/agent-skills/fetchfolio-next-site/SKILL\.md/?$', 'index.php?ffn_agent_skills=skill', 'top' );
+
 	// Markdown companions: /about.md, /blog/<slug>.md, /home.md, /blog.md.
 	// Registered before the blog rule: rules are matched in registration
 	// order, and the blog rule's [^/]+ would otherwise swallow ".md".
@@ -51,6 +60,9 @@ function ffn_add_rewrite_rules(): void {
 	add_rewrite_rule( '^sitemap\.xml/?$', 'index.php?ffn_sitemap=1', 'top' );
 
 	add_rewrite_rule( '^\.well-known/ai-catalog\.json/?$', 'index.php?ffn_ai_catalog=1', 'top' );
+	add_rewrite_rule( '^\.well-known/api-catalog/?$', 'index.php?ffn_api_catalog=catalog', 'top' );
+	add_rewrite_rule( '^\.well-known/openapi\.json/?$', 'index.php?ffn_api_catalog=openapi', 'top' );
+	add_rewrite_rule( '^health/?$', 'index.php?ffn_api_catalog=health', 'top' );
 
 	// Site metadata files.
 	add_rewrite_rule( '^security\.txt/?$', 'index.php?ffn_security_txt=1', 'top' );
