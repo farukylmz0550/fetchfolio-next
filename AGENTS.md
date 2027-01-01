@@ -230,6 +230,7 @@ End-to-end scripts live in `tests/e2e/` and run against the local Docker WordPre
 - **The API Catalog's `service-doc` is `/llms.txt`**, not a starter page: starter content runs only on first activation, so a new page would be missing on existing sites. `openapi.json` covers only anonymous read endpoints and never the comment routes.
 - **`SKILL.md` ships with the theme and is the same on every site**, so it may only state what holds everywhere; the MCP tools are described as conditional on the AI Catalog entry.
 - `/health`, like `/licenses`, is reserved by the theme: a WordPress page with that slug is not reachable.
+- **"Agent-native" wording** (user decision): describe the theme as becoming agent-native when installed with the README prompt, not as agent-native by itself.
 - **The agent installation prompt in `README.md`** (user decision) is in English, lets the user choose the hosting provider, asks for one approval of the whole plan, and covers the theme, provider settings, an MCP server, DNSSEC, and DNS-AID. Steps that weaken security, cost money, or delete something still need a separate approval. Keep its URLs and version requirements in step with the theme.
 - Automatic image alt-text generation must never be presented as actual image understanding.
 - Theme settings must remain portable: exports include ASCII Art and social links.

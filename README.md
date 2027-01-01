@@ -1,6 +1,8 @@
 # FetchFolio Next
 
-**FetchFolio Next** is a customizable WordPress theme inspired by terminal-based system information tools such as Fastfetch and Neofetch.
+**FetchFolio Next** is a customizable WordPress theme inspired by terminal-based system information tools such as Fastfetch and Neofetch. It becomes **agent-native** when you install it with the [AI agent prompt](#install-with-an-ai-agent).
+
+The theme itself already serves Markdown versions of pages and machine-readable discovery files. The prompt completes the setup around it: provider settings that let AI agents in, an MCP server, and DNS records.
 
 It preserves the design philosophy, user experience, and functionality of the original [FetchFolio](https://github.com/farukylmz0550/fetchfolio) while providing a technically improved, sustainable, and modern WordPress theme. FetchFolio Next is an independent project with its own architecture, development standards, and technical infrastructure.
 

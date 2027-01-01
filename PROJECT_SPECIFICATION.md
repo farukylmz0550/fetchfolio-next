@@ -11,7 +11,7 @@
 
 ## 1. Project Purpose
 
-FetchFolio Next is a customizable WordPress theme inspired by terminal-based system information tools such as Fastfetch and Neofetch.
+FetchFolio Next is a customizable WordPress theme inspired by terminal-based system information tools such as Fastfetch and Neofetch. It becomes agent-native when installed with the AI agent prompt in `README.md`.
 
 The primary goal is to preserve the design philosophy, user experience, and functionality of the original FetchFolio while creating a technically improved, sustainable, and modern WordPress theme.
 
